@@ -47,6 +47,8 @@ export interface TypeInputs {
   m2PerSpace: number;
   parkingPlacement: 'podium' | 'basement';
   heights: HeightInputs;
+  /** Ground storey height for tower designs (default 4.5 m); `heights.groundM` is the low-rise one. */
+  towerGroundM?: number;
   fireLanePermeable: boolean;
   bonuses: { rainwaterM3: number; greenLevel: 0 | 1 | 2 | 3 | 4; affordableM2: number; publicOpenSpaceM2: number };
 }

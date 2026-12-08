@@ -128,10 +128,11 @@ function widestSpan(areaF: MultiPolygon, w0: number, w1: number, sMin: number, s
 /**
  * The largest `axis`-aligned rectangle of depth ≤ depthMax inside `area`, placed so its back edge
  * sits at fraction posT of the travel from the back (0) to the front (1). If it does not fit there
- * (narrower than 4 m), the nearest position on a `step` grid that fits is used. Ties: larger area,
+ * (narrower than 4 m, or than `minWidthShare` of the area's width), the nearest position on a `step`
+ * grid that fits is used. Ties: larger area,
  * then nearer posT, then nearer the back. Returns a CCW ring or null.
  */
-export function fitAlignedRect(areaMP: MultiPolygon, axis: XY, depthMax: number, posT: number, step = 0.5): Ring | null {
+export function fitAlignedRect(areaMP: MultiPolygon, axis: XY, depthMax: number, posT: number, step = 0.5, minWidthShare = 0): Ring | null {
   if (areaMP.length === 0) return null;
   const f = frame(axis);
   const areaF = mapMulti(areaMP, f.to);
@@ -149,9 +150,10 @@ export function fitAlignedRect(areaMP: MultiPolygon, axis: XY, depthMax: number,
     const db = Math.round(Math.abs(b - targetTop) * 1e6);
     return da - db || b - a; // nearer target, then nearer the back
   });
+  const minW = Math.max(MIN_RECT_SIDE_M, minWidthShare * (sMax - sMin));
   for (const top of cands) {
     const span = widestSpan(areaF, top - D, top, sMin, sMax);
-    if (span && span[1] - span[0] >= MIN_RECT_SIDE_M - 1e-9) {
+    if (span && span[1] - span[0] >= minW - 1e-9) {
       const r: Ring = [[span[0], top - D], [span[1], top - D], [span[1], top], [span[0], top]].map((p) => f.from(p as XY));
       return signedArea(r) > 0 ? r : [...r].reverse();
     }
