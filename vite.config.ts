@@ -8,7 +8,8 @@ export default defineConfig({
   plugins: [
     react(),
     viteStaticCopy({
-      targets: ['Workers', 'ThirdParty', 'Assets', 'Widgets'].map((d) => ({ src: `${cesium}/${d}`, dest: 'cesiumStatic' })),
+      // v4 keeps directory structure: strip node_modules/cesium/Build/Cesium so files land at /cesiumStatic/<dir>/…
+      targets: ['Workers', 'ThirdParty', 'Assets', 'Widgets'].map((d) => ({ src: `${cesium}/${d}`, dest: 'cesiumStatic', rename: { stripBase: 4 } })),
     }),
   ],
   define: { CESIUM_BASE_URL: JSON.stringify('/cesiumStatic') },

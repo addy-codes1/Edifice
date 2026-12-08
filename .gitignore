@@ -5,3 +5,4 @@ dist/
 assignment-brief.md
 test-results/
 playwright-report/
+.claude/settings.local.json

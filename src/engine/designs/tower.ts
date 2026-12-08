@@ -16,7 +16,7 @@ import { fitAlignedRect } from '../geometry/fit';
 import { ZONES, T } from '../rules/rubric';
 import { coverageSearch } from './shape';
 import { solveParking } from './parking';
-import { emptyDesign, farCapM2, limitedByFor, markOver, openSpaceShare, trimToTotal, ZONE } from './lowrise';
+import { emptyDesign, farCapM2, limitedByFor, markOver, markUnitsOver, openSpaceShare, trimToTotal, trimToUnits, useLimit, ZONE } from './lowrise';
 import type { DesignStorey, DesignTotals, GeneratedDesign, TypeInputs } from './types';
 
 export const TOWER_GROUND_M = 4.5;
@@ -51,6 +51,8 @@ export function towerAxis(site: Site): XY {
 
 export function towerCaps(site: Site, t: TypeInputs): { id: string; m2: number } {
   const caps: { id: string; m2: number }[] = [{ id: 'A-1', m2: farCapM2(site, t) }, { id: 'A-2', m2: 10 * site.areaForFarM2 }];
+  const lim = useLimit(site, t);
+  if (lim && 'maxM2' in lim) caps.push({ id: lim.id, m2: lim.maxM2 });
   const gov = Math.max(0, ...site.roads.filter((r) => r.isPublic).map((r) => r.width.rowForGates_m ?? 0));
   if (gov < 18 - 1e-6) caps.push({ id: 'G-3', m2: T.HR_ROAD_SPLIT_M2 });
   return caps.reduce((a, b) => (b.m2 < a.m2 - 1e-9 ? b : a));
@@ -179,6 +181,11 @@ export function towerCore(site: Site, t: TypeInputs, c: TowerControls, coverage 
     capRule = cap.id;
     required = solveParking(storeys, t, true).required;
   }
+  const lim = useLimit(site, t);
+  if (best && lim && 'maxUnits' in lim) {
+    const trimmed = trimToUnits(site, storeys, lim.maxUnits, lim.id, t, 'podium');
+    if (trimmed) { storeys = trimmed; capRule = lim.id; required = solveParking(storeys, t, true).required; }
+  }
   const rectA = rect ? area([rect]) : 0;
   storeys = storeys.map((s, k) => {
     if (s.limitedBy !== 'none') return s;
@@ -187,7 +194,10 @@ export function towerCore(site: Site, t: TypeInputs, c: TowerControls, coverage 
     const ruleLoss = Math.max(0, rectA - s.grossM2);
     return { ...s, limitedBy: ruleLoss > 0.5 ? limitedByFor(e, [{ id: coverageRule, m2: Math.max(0, area(intersection(rectMP, e.plate)) - s.grossM2) }]) : 'TOWER' };
   });
-  if (!best) storeys = markOver(storeys, 0, cap.m2, cap.id, null);
+  if (!best) {
+    storeys = markOver(storeys, 0, cap.m2, cap.id, null);
+    if (lim && 'maxUnits' in lim) storeys = markUnitsOver(storeys, lim.maxUnits, lim.id);
+  }
 
   const top = storeys.length ? storeys[storeys.length - 1].storey.topM : 0;
   const fpA = storeys.length ? storeys[0].grossM2 : 0;
@@ -201,7 +211,7 @@ export function towerCore(site: Site, t: TypeInputs, c: TowerControls, coverage 
     roofDeckM: top, topM: top + (storeys.length ? t.heights.parapetM : 0),
     footprintM2: fpA, openSpaceM2: open, permeableNeededM2: 0.5 * open, fireLaneM2: t.fireLanePermeable ? 0 : fireLane,
   };
-  return { regime: 'high-rise', storeys, basement: [], totals, envelope: env.slice(0, storeys.length), capRule, capM2: cap.m2, notes, bestFloors, clamped };
+  return { regime: 'high-rise', storeys, basement: [], totals, envelope: env.slice(0, storeys.length), capRule, capM2: cap.m2, notes, bestFloors: best ? storeys.length : bestFloors, clamped };
 }
 
 /** Podium storeys must stay out of the 6 m ring: for tests and the rule overlay. */

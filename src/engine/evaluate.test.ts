@@ -211,3 +211,17 @@ test('every rule id emitted by checkDesign has a ruleText entry', () => {
   ids.delete('none');
   for (const id of ids) expect(ruleText[id], id).toBeDefined();
 });
+
+test('a hotel on a soi under 12 m stays within 80 rooms (PLAN ข้อ 17 (8)) and an office within 10,000 m²', () => {
+  for (const st of [ek10, charoenchai]) {
+    const hotel = evaluate({ ...st, type: 'hotel', inputs: defaultInputs('hotel') }, d);
+    expect(hotel.headline, 'a legal hotel exists').not.toBeNull();
+    for (const des of hotel.designs) expect(des.totals.units).toBeLessThanOrEqual(80);
+    for (const c of hotel.checks) expect(c.gates.find((g) => g.id === 'A-9c')?.status ?? 'PASS').toBe('PASS');
+    const office = evaluate({ ...st, type: 'office', inputs: defaultInputs('office') }, d);
+    for (const des of office.designs) expect(des.totals.grossM2).toBeLessThanOrEqual(10_000 + 0.01);
+  }
+  // pushing a hotel's floors past the limit turns the extra rooms red
+  const pushed = evaluate({ ...ek10, type: 'hotel', inputs: defaultInputs('hotel'), controls: { A: { floors: 7 }, B: {} } }, d).designs[0];
+  if (pushed.storeys.reduce((a, s) => a + s.units, 0) > 80) expect(pushed.storeys.some((s) => s.overRule === 'A-9c')).toBe(true);
+});

@@ -96,6 +96,42 @@ export function trimToTotal(site: Site, storeys: DesignStorey[], target: number,
   return out;
 }
 
+/**
+ * PLAN ข้อ 17 (8), (10): on roads under 12 m (no station within 500 m in ย.10-8), a hotel may have at
+ * most 80 rooms and an office at most 10,000 m². Generators stay within these limits.
+ */
+export function useLimit(site: Site, t: TypeInputs): { id: 'A-9c'; maxUnits: number } | { id: 'A-9b'; maxM2: number } | null {
+  const front = Math.max(0, ...site.roads.filter((r) => r.isPublic).map((r) => r.width.rowForGates_m ?? 0));
+  if (front >= 12 - 1e-6) return null;
+  if (t.use === 'hotel') return { id: 'A-9c', maxUnits: 80 };
+  if (t.use === 'office') return { id: 'A-9b', maxM2: 10_000 };
+  return null;
+}
+
+/** Trim from the top until the design has at most `maxUnits` units/rooms; null when already within. */
+export function trimToUnits(site: Site, storeys: DesignStorey[], maxUnits: number, rule: string, t: TypeInputs, placement: 'podium' | 'basement'): DesignStorey[] | null {
+  const units = (st: DesignStorey[]): number => st.reduce((a, s) => a + s.units, 0);
+  if (units(storeys) <= maxUnits) return null;
+  let lo = 0;
+  let hi = storeys.reduce((a, s) => a + s.grossM2, 0);
+  for (let i = 0; i < 60 && hi - lo > 0.01; i++) {
+    const mid = (lo + hi) / 2;
+    if (units(trimToTotal(site, storeys, mid, rule, t, placement, false)) <= maxUnits) lo = mid; else hi = mid;
+  }
+  return trimToTotal(site, storeys, Math.floor(lo * 100) / 100, rule, t, placement);
+}
+
+/** User-set floors: rooms past the 80-room limit go red from the storey that crosses it. */
+export function markUnitsOver(storeys: DesignStorey[], maxUnits: number, rule: string): DesignStorey[] {
+  let cum = 0;
+  let over = false;
+  return storeys.map((s) => {
+    cum += s.units;
+    if (!over && cum > maxUnits) over = true;
+    return over && s.status !== 'over' ? { ...s, status: 'over', overRule: rule } : s;
+  });
+}
+
 function blankStorey(spec: StoreySpec, plate: MultiPolygon): DesignStorey {
   return { storey: spec, use: 'residential', plate, grossM2: area(plate), sellableM2: 0, units: 0, parkingM2: 0, spaces: 0, limitedBy: 'none', status: 'ok' };
 }
@@ -137,6 +173,8 @@ export function lowRiseDesign(site: Site, t: TypeInputs, floors: number | 'best'
     const env = allowedStoreys(site, regime, specs, roof + t.heights.parapetM);
     if (env.length === 0) return { ...emptyDesign(regime), parkingStoreys: 0 };
     const caps: { id: string; m2: number }[] = [{ id: 'A-1', m2: farCap }];
+    const lim = useLimit(site, t);
+    if (lim && 'maxM2' in lim) caps.push({ id: lim.id, m2: lim.maxM2 });
     if (regime === 'low-rise') caps.push({ id: hrOk ? 'LR' : 'G-3', m2: LOW_RISE_CAP_M2 });
     else {
       caps.push({ id: 'A-2', m2: 10 * site.areaForFarM2 });
@@ -216,6 +254,10 @@ export function lowRiseDesign(site: Site, t: TypeInputs, floors: number | 'best'
         required = requiredSpaces(storeys, t, isLarge);
       }
     }
+    if (best && lim && 'maxUnits' in lim) {
+      const trimmed = trimToUnits(site, storeys, lim.maxUnits, lim.id, t, placement);
+      if (trimmed) { storeys = trimmed; capRule = lim.id; required = requiredSpaces(storeys, t, isLarge); }
+    }
     if (placement === 'basement') basement = basementLevels(site, regime, required, t);
     const basementM2 = basement.reduce((a, s) => a + s.grossM2, 0);
 
@@ -228,6 +270,7 @@ export function lowRiseDesign(site: Site, t: TypeInputs, floors: number | 'best'
     if (!best) {
       const heightRule = regime === 'low-rise' && !hrOk ? 'G-3' : null;
       storeys = markOver(storeys, basementM2, cap.m2, cap.id, heightRule);
+      if (lim && 'maxUnits' in lim) storeys = markUnitsOver(storeys, lim.maxUnits, lim.id);
     }
 
     const top = storeys.length ? storeys[storeys.length - 1].storey.topM : 0;
