@@ -1,0 +1,14 @@
+{
+  "queriedAt": "2026-12-08T19:43:08.025Z",
+  "marginM": 300,
+  "counts": {
+    "zones": 12,
+    "roads_layer0": 9,
+    "roads_layer1": 77,
+    "roads_layer2": 0,
+    "roads": 86,
+    "buildings": 15489,
+    "overlays": 2,
+    "water": 13
+  }
+}
