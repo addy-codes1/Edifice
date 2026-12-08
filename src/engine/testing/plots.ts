@@ -48,3 +48,30 @@ export function rectBeside(d: CityData, part: string, o: BesideOpts): XY[] {
 }
 
 export const toLL = (r: XY[]): LonLat[] => r.map((p) => toLonLat(p));
+
+// ---------------------------------------------------------------------------
+// Synthetic sites: plots whose edge 0 (y = 0) fronts a straight east-west road to the south.
+// ---------------------------------------------------------------------------
+import type { Ring } from '../types';
+import type { RoadRecord } from '../data/cityData';
+import type { Site, ResolvedRoad } from '../site/site';
+import { resolveAnswer } from '../site/roads';
+import { area as _area } from '../geometry/measure';
+
+export const square = (w: number, h: number = w): Ring => [[0, 0], [w, 0], [w, h], [0, h]];
+
+/** Site with edge 0 on a straight road of register ROW `rowM` (centreline at y = −rowM/2). */
+export function straightRoadSite(ring: Ring, rowM: number, opts: { planAnnexRowM?: number; surveyed?: boolean } = {}): Site {
+  const road: RoadRecord = {
+    id: 'road', name: 'Test Soi', centreline: [[[-200, -rowM / 2], [ring.reduce((m, p) => Math.max(m, p[0]), 0) + 200, -rowM / 2]]],
+    registerRowM: rowM, surfaceM: rowM - 2, layer: 1, ...(opts.planAnnexRowM ? { planAnnexRowM: opts.planAnnexRowM } : {}),
+  };
+  const answer = opts.surveyed ? { kind: 'survey' as const, rowM } : { kind: 'register' as const };
+  const len = Math.hypot(ring[1][0] - ring[0][0], ring[1][1] - ring[0][1]);
+  const rr: ResolvedRoad = { road, run: { edgeIdx: [0], lengthM: len }, allRuns: [{ edgeIdx: [0], lengthM: len }], answer, width: resolveAnswer(road, answer), isPublic: true };
+  const a = _area([ring]);
+  return {
+    plot: [ring], areaM2: a, areaForFarM2: a, roads: [rr], governing: rr, governingNote: 'test', configuration: 'single',
+    issues: [], unregisteredEdges: ring.map((_, i) => i).filter((i) => i > 0), edgeRoad: ring.map((_, i) => (i === 0 ? 'road' : null)), water: [],
+  };
+}

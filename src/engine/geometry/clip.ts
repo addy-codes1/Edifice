@@ -153,6 +153,10 @@ function unit(a: XY, b: XY): XY {
 /**
  * The region on `side` of the (extended) polyline at distance >= minDist from it, clipped to the
  * line's bounding box grown by `extent` metres. "left" is left of the direction of travel.
+ *
+ * Built as box − buffer(extended line), keeping the pieces whose farthest point from the line lies on
+ * `side` of its nearest segment. This stays correct for bent and curved roads, where a single
+ * "left of the line" polygon would self-intersect.
  */
 export function halfPlaneBand(line: XY[], minDist: number, side: 'left' | 'right', extent: number): MultiPolygon {
   if (line.length < 2) return [];
@@ -162,17 +166,47 @@ export function halfPlaneBand(line: XY[], minDist: number, side: 'left' | 'right
   const u1 = unit(line[n - 2], line[n - 1]);
   const start: XY = [line[0][0] - u0[0] * big, line[0][1] - u0[1] * big];
   const end: XY = [line[n - 1][0] + u1[0] * big, line[n - 1][1] + u1[1] * big];
-  const sgn = side === 'left' ? 1 : -1;
-  const n0: XY = [-u0[1] * sgn, u0[0] * sgn];
-  const n1: XY = [-u1[1] * sgn, u1[0] * sgn];
   const extended: XY[] = [start, ...line, end];
-  const sideRing: Ring = [...extended, [end[0] + n1[0] * big, end[1] + n1[1] * big], [start[0] + n0[0] * big, start[1] + n0[1] * big]];
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const [x, y] of line) {
     minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
   }
   const box: Ring = [[minX - extent, minY - extent], [maxX + extent, minY - extent], [maxX + extent, maxY + extent], [minX - extent, maxY + extent]];
-  const sideRegion = intersection([[orient(sideRing, signedArea(sideRing) > 0)]], [[box]]);
-  if (minDist <= 0) return sideRegion;
-  return difference(sideRegion, bufferPolyline(extended, minDist));
+  const pieces = difference([[box]], bufferPolyline(extended, Math.max(minDist, 0.001)));
+  const want = side === 'left' ? 1 : -1;
+  const kept: MultiPolygon = [];
+  for (const poly of pieces) {
+    let far: XY | null = null;
+    let farD = -1;
+    for (const p of poly[0]) {
+      const d = distToPolylineLocal(p, extended);
+      if (d > farD) { farD = d; far = p; }
+    }
+    if (far && sideOf(far, extended) === want) kept.push(poly);
+  }
+  return kept;
+}
+
+function distToSeg(p: XY, a: XY, b: XY): number {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const l2 = dx * dx + dy * dy;
+  const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+
+function distToPolylineLocal(p: XY, line: XY[]): number {
+  let d = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) d = Math.min(d, distToSeg(p, line[i], line[i + 1]));
+  return d;
+}
+
+/** +1 if p is left of the nearest segment of `line`, −1 if right. */
+function sideOf(p: XY, line: XY[]): number {
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const d = distToSeg(p, line[i], line[i + 1]);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  const a = line[best], b = line[best + 1];
+  return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0 ? 1 : -1;
 }

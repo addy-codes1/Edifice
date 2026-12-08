@@ -4,7 +4,7 @@ import { toUTM } from '../geometry/frames';
 import { area, signedArea } from '../geometry/measure';
 import type { FrontageRun } from '../geometry/fit';
 import { governingRoadForHeight, type ResolvedRoadWidth } from '../rules/rubric';
-import { validatePlot, type PlotIssue } from './validate';
+import { validatePlot, bbox, bboxNear, type PlotIssue } from './validate';
 import { assignFrontage } from './frontage';
 import { edgeKey, resolveAnswer, syntheticEdgeRoad, type RoadAnswer } from './roads';
 
@@ -38,6 +38,8 @@ export interface Site {
   unregisteredEdges: number[];
   /** Road id fronted by each edge, or null for a neighbour boundary. */
   edgeRoad: (string | null)[];
+  /** Water bodies within 30 m of the plot (E-3). */
+  water: { poly: Polygon; name?: string }[];
 }
 
 function runDir(ring: Ring, run: FrontageRun): [XY, XY] {
@@ -69,7 +71,7 @@ export function buildSite(plotLonLat: LonLat[], deedAreaM2: number | undefined, 
   const areaM2 = ring.length >= 3 ? area(plot) : 0;
   const empty: Site = {
     plot, areaM2, areaForFarM2: deedAreaM2 && deedAreaM2 > 0 ? deedAreaM2 : areaM2, roads: [], governing: null,
-    governingNote: '', configuration: 'single', issues: [], unregisteredEdges: [], edgeRoad: ring.map(() => null),
+    governingNote: '', configuration: 'single', issues: [], unregisteredEdges: [], edgeRoad: ring.map(() => null), water: [],
   };
   const issues = validatePlot(ring, data);
   if (issues.length > 0) return { ...empty, issues };
@@ -134,5 +136,6 @@ export function buildSite(plotLonLat: LonLat[], deedAreaM2: number | undefined, 
   return {
     plot, areaM2, areaForFarM2: deedAreaM2 && deedAreaM2 > 0 ? deedAreaM2 : areaM2, roads, governing, governingNote,
     configuration, issues: [], unregisteredEdges, edgeRoad: finalEdgeRoad,
+    water: data.water.filter((w) => bboxNear(bbox(ring), w.poly[0], 30)),
   };
 }
