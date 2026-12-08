@@ -68,9 +68,11 @@ export function validatePlot(ring: Ring, data: CityData): PlotIssue[] {
       if (ov > NOISE_M2 && (best === null || ov > best.a)) best = { name: z.name, a: ov };
     }
     const name = best?.name;
+    const all = area(outside) > a - NOISE_M2;
+    const where = all ? 'This plot lies' : 'Part of this plot lies';
     issues.push({
       code: 'outside-zone',
-      message: name ? `Part of this plot lies in ${name}, outside ย.10-8. The tool covers ย.10-8 only.` : 'Part of this plot lies outside ย.10-8. The tool covers ย.10-8 only.',
+      message: `${where} ${name ? `in ${name}, ` : ''}outside ย.10-8. The tool covers ย.10-8 only.`,
       at: centroid(outside),
       ...(name ? { name } : {}),
     });

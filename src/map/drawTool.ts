@@ -141,7 +141,8 @@ export class DrawTool {
     const h = this.baseH + 0.5;
     const line = [...this.pts, ...(this.closed ? [this.pts[0]] : this.hoverPt ? [this.hoverPt] : [])];
     if (line.length >= 2) {
-      this.ds.entities.add({ polyline: { positions: line.map((p) => llToC3(p, h)), width: 3, material: Cesium.Color.fromCssColorString('#ffd60a') } });
+      const yellow = Cesium.Color.fromCssColorString('#ffd60a');
+      this.ds.entities.add({ polyline: { positions: line.map((p) => llToC3(p, h)), width: 3, material: yellow, depthFailMaterial: yellow } });
     }
     if (this.pts.length >= 3) {
       this.ds.entities.add({ polygon: { hierarchy: new Cesium.PolygonHierarchy(this.pts.map((p) => llToC3(p, h))), height: h, material: Cesium.Color.fromCssColorString('#ffd60a').withAlpha(0.18) } });

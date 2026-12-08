@@ -62,7 +62,7 @@ export class PlotLayer {
     });
     this.ds.entities.add({
       id: 'plot-outline',
-      polyline: { positions: ring.map((p) => llToC3(p, baseH + 0.4)), width: 3, material: Cesium.Color.WHITE },
+      polyline: { positions: ring.map((p) => llToC3(p, baseH + 0.4)), width: 3, material: Cesium.Color.WHITE, depthFailMaterial: Cesium.Color.WHITE.withAlpha(0.6) },
     });
     if (!e) return;
     const site = e.site;
@@ -83,7 +83,7 @@ export class PlotLayer {
       const colour = Cesium.Color.fromCssColorString(ROAD_COLOURS[k % ROAD_COLOURS.length]);
       for (const run of rr.allRuns) {
         const pts: XY[] = [pr[run.edgeIdx[0]], ...run.edgeIdx.map((i) => pr[(i + 1) % n])];
-        this.ds.entities.add({ polyline: { positions: pts.map((p) => xyToC3(p, baseH + 0.6)), width: 7, material: rr.isPublic ? colour : colour.withAlpha(0.35) } });
+        this.ds.entities.add({ polyline: { positions: pts.map((p) => xyToC3(p, baseH + 0.6)), width: 7, material: rr.isPublic ? colour : colour.withAlpha(0.35), depthFailMaterial: colour.withAlpha(0.5) } });
       }
       const e0 = rr.run.edgeIdx[Math.floor(rr.run.edgeIdx.length / 2)];
       const mid: XY = [(pr[e0][0] + pr[(e0 + 1) % n][0]) / 2, (pr[e0][1] + pr[(e0 + 1) % n][1]) / 2];
