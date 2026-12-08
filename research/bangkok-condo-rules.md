@@ -1029,7 +1029,7 @@ export interface ResolvedRoadWidth {
 }
 
 export const LEGAL_ROW_THRESHOLDS_M = [6, 10, 12, 16, 18, 20, 30] as const;
-const NEAR_THRESHOLD_M = 1.0; // I-24
+export const NEAR_THRESHOLD_M = 2.0; // I-24 (updated to 2 m)
 
 /** Deterministic precedence: surveyed > BMA register > nothing. Never gate on an estimate. */
 export function resolveRoadWidth(e: RoadWidthEvidence): ResolvedRoadWidth {
@@ -1219,7 +1219,7 @@ These are judgement calls where the law is silent or ambiguous. Each one is a de
 | I-21 | Hotel: residential (30%) or public building (10%)? | **Public building, 10%** | MR55 ข้อ 33(2) and BKK ข้อ 52(2) list อาคารสาธารณะ separately, and MR55's definition names โรงแรม. This holds even though BKK's "อาคารอยู่อาศัย" could cover temporary stays. |
 | I-22 | Retail ordinance 2548: what is "ขายปลีกขายส่งสินค้าอุปโภคและบริโภคหลากหลายประเภทที่ใช้ในชีวิตประจำวัน"? | Supermarket, hypermarket and minimart-type stores. Restaurants, cafés and specialty shops are excluded. | Follows the definition's "many types of daily goods". |
 | I-23 | Alignment of a planned road widening (plan annex) | Symmetric about the existing centreline | The annex gives width and route, not alignment. Verify at the district office. |
-| I-24 | When is a register width "too close to call"? | Within **1.0 m** of a legal threshold (6, 10, 12, 16, 18, 20, 30 m) → "survey required" | The Soi Pradipat 23 dispute shows register and site can differ by more than 1 m. |
+| I-24 | When is a register width "too close to call"? | Within **2.0 m** (updated from 1.0 m on 2026-12-08, design decision) of a legal threshold (6, 10, 12, 16, 18, 20, 30 m) → "survey required" | The Soi Pradipat 23 dispute shows register and site can differ by more than 1 m. |
 | I-25 | Plot area used for FAR | The title-deed area if the user enters it, otherwise the drawn polygon area, with the difference shown | The law uses the land in the permit (the deed). A drawn outline is an approximation. |
 | I-26 | Slivers left after setbacks | Buildable parts narrower than 4 m are dropped from floor plates | A design rule, not law. No usable floor plate is that narrow. |
 
@@ -1335,7 +1335,7 @@ A cross-check worth noting: an earlier OSM test point I'd assumed was in Thong L
 
 | Source | Coverage in ย.10-8 | What it actually measures | Reliability | How the tool uses it |
 |---|---|---|---|---|
-| **Survey or district certificate** | Per plot (user supplies) | Legal ROW | Definitive | Overrides everything. **Required** within 1 m of a threshold (I-24). |
+| **Survey or district certificate** | Per plot (user supplies) | Legal ROW | Definitive | Overrides everything. **Required** within 2 m of a threshold (I-24). |
 | **BMA road register** `ROAD_WIDTH` | 36 public roads, every BMA-maintained road in the zone | Main roads: carriageway plus footpaths, which reconcile (Thong Lo 18 + 3 + 3 = 24 m). **Sois: identical to the paved width, 34 of 34.** | Official record, but on sois it is a pavement measurement. Legal ROW can differ by metres (Pradipat). | Default prefill, with source label and warnings (`resolveRoadWidth`) |
 | **2013 plan road annex** | Listed project roads. In ย.10-8: ข 49, Soi Charoen Chai, 16 m | Planned ROW | Legal, but for **setbacks and distances only** (PLAN ข้อ 36) | Setbacks and height plane use the planned width. Gates use the existing width. |
 | OSM `width` tag | 7 of 2,087 road ways in the area | Mixed | Too sparse | Not used |

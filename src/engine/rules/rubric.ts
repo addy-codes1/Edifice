@@ -666,6 +666,24 @@ export function isPublicBuildingUse(u: BuildingUse): boolean {
   return u === 'hotel';
 }
 
+export interface TypeRules {
+  /** A-5: 30% open space (residential) vs 10% (other). */
+  openSpaceResidential: boolean;
+  /** PLAN ข้อ 53/54 bonuses apply only to อาคารสาธารณะ (I-11, I-20). */
+  publicBuilding: boolean;
+  /** What the headline counts. */
+  unitLabel: 'units' | 'rooms' | 'net m²';
+}
+
+/** Which rule variants a building type triggers (I-20, I-21). */
+export function rulesFor(use: BuildingUse): TypeRules {
+  return {
+    openSpaceResidential: isResidentialUse(use),
+    publicBuilding: isPublicBuildingUse(use),
+    unitLabel: isResidentialUse(use) ? 'units' : use === 'hotel' ? 'rooms' : 'net m²',
+  };
+}
+
 /** A-8b. EIA flag by use. Residential and hotel thresholds are secondary-sourced (I-14); office is uncertain (G-3). */
 export function ruleEIAByUse(i: { use: BuildingUse; units?: number; hotelRooms?: number; usableFloorArea_m2: number; cls: BuildingClass; dailyGoodsRetail_m2?: number }): RuleResult {
   const base = { id: 'A-8', title: 'Environmental impact assessment (EIA) required', source: 'MNRE EIA notification 2566 (+ No. 2, 2568)' };
@@ -757,7 +775,9 @@ export interface ResolvedRoadWidth {
 }
 
 export const LEGAL_ROW_THRESHOLDS_M = [6, 10, 12, 16, 18, 20, 30] as const;
-const NEAR_THRESHOLD_M = 1.0; // I-24
+/** I-24 (updated 2026-12-08): register widths within 2 m of a legal threshold are "too close to call".
+ *  The "not sure" answer also re-runs the evaluation at W - NEAR_THRESHOLD_M. */
+export const NEAR_THRESHOLD_M = 2.0;
 
 /** Deterministic precedence: surveyed > BMA register > nothing. Never gate on an estimate. */
 export function resolveRoadWidth(e: RoadWidthEvidence): ResolvedRoadWidth {

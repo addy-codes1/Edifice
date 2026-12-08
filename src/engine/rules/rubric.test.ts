@@ -6,6 +6,7 @@ import {
   ruleBuildingControlOpenSpace, ruleMinUnitSize, requiredParking, maxResidentialWithParking, ruleEIA,
   ruleY10OtherUses, ruleFrontSpace, capacitySummary, toRaiNganWah, waterSetback_m,
   hotelParkingByRooms, ruleEIAByUse, isPublicBuildingUse, ruleBkkRetail2548Area3, resolveRoadWidth, cornerChamfer,
+  rulesFor, NEAR_THRESHOLD_M,
 } from './rubric';
 import type { BuildingFacts } from './rubric';
 
@@ -259,11 +260,12 @@ test('TV-10 BMA retail ordinance 2548, Area 3', () => {
 });
 
 test('TV-11 road width resolution with real BMA register values in ย.10-8', () => {
-  // ซอยเอกมัย 4: register ROW 10.0 = surface 10.0 → usable but flagged twice.
+  // ซอยเอกมัย 4: register ROW 10.0 = surface 10.0 → usable but flagged three times:
+  // paved width, and both the 10 m and 12 m thresholds lie within the 2 m survey margin.
   const ek4 = resolveRoadWidth({ bmaRegister_m: 10, bmaSurface_m: 10 });
   expect(ek4.source).toBe('bma-register');
   expect(ek4.rowForGates_m).toBe(10);
-  expect(ek4.warnings.length).toBe(2);
+  expect(ek4.warnings.length).toBe(3);
   // A survey overrides the register.
   expect(resolveRoadWidth({ surveyed_m: 9.4, bmaRegister_m: 10 }).rowForGates_m).toBe(9.4);
   // ซอยเอกมัย 12 (ซอยเจริญใจ) = plan road ข 49, planned 16 m: gates use 10 m, setbacks use 16 m, edge moves 3 m.
@@ -275,6 +277,20 @@ test('TV-11 road width resolution with real BMA register values in ย.10-8', ()
   expect(resolveRoadWidth({ bmaRegister_m: 24, bmaSurface_m: 18 }).warnings.length).toBe(0);
   // Unknown private soi → nothing to gate on.
   expect(resolveRoadWidth({}).rowForGates_m).toBe(null);
+});
+
+test('TV-11b 2 m margin flags 11.9 m and 12.0 m near the 10/12 m thresholds', () => {
+  expect(NEAR_THRESHOLD_M).toBe(2.0);
+  expect(resolveRoadWidth({ bmaRegister_m: 11.9, bmaSurface_m: 9 }).warnings.some((w) => w.includes('10 m'))).toBe(true);
+  expect(resolveRoadWidth({ bmaRegister_m: 12, bmaSurface_m: 9 }).warnings.some((w) => w.includes('10 m'))).toBe(true);
+  expect(resolveRoadWidth({ bmaRegister_m: 24, bmaSurface_m: 18 }).warnings).toHaveLength(0);
+});
+
+test('rulesFor maps types', () => {
+  expect(rulesFor('condo')).toEqual({ openSpaceResidential: true, publicBuilding: false, unitLabel: 'units' });
+  expect(rulesFor('apartment')).toEqual({ openSpaceResidential: true, publicBuilding: false, unitLabel: 'units' });
+  expect(rulesFor('hotel')).toEqual({ openSpaceResidential: false, publicBuilding: true, unitLabel: 'rooms' });
+  expect(rulesFor('office')).toEqual({ openSpaceResidential: false, publicBuilding: false, unitLabel: 'net m²' });
 });
 
 test('TV-12 corner chamfer on irregular plots (MR55 ข้อ 5, BKK ข้อ 51)', () => {
