@@ -1,0 +1,34 @@
+{
+  "name": "plot-envelope-bkk",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "cesium": "^1.148.1",
+    "clipper2-ts": "^3.0.0",
+    "lz-string": "^1.5.0",
+    "proj4": "^2.23.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65",
+    "@types/proj4": "^2.19.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "5.9",
+    "vite": "^8.4.2",
+    "vite-plugin-static-copy": "^4.1.1",
+    "vitest": "^5.1.2"
+  }
+}

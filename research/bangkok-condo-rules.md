@@ -7,7 +7,7 @@ Researched 2026-12-08 for the General Machines assignment: what a developer may 
 - Irregular plot shapes are in section 15.
 - The official BMA GIS data behind all of it is in section 12.
 
-Every rule below is turned into a pure function in [rubric/rubric.ts](rubric/rubric.ts). It is tested by [rubric/rubric.test.ts](rubric/rubric.test.ts), which has 17 passing tests covering 12 test vectors (`node --test research/rubric/rubric.test.ts`). The full source is also reproduced in section 7.
+Every rule below is turned into a pure function in [src/engine/rules/rubric.ts](../src/engine/rules/rubric.ts). It is tested by [src/engine/rules/rubric.test.ts](../src/engine/rules/rubric.test.ts), which has 17 passing tests covering 12 test vectors (`npm test`). The full source is also reproduced in section 7.
 
 **Evidence tags** used throughout:
 - **[P]** read in the primary legal text. These are Royal Gazette scans, or the ASA's consolidated copies. The files are in [sources/](sources/).
@@ -267,7 +267,7 @@ A design is checked against the regime its own height and area put it in. This a
 
 ## 7. Deterministic rubric: full source
 
-The source below is copied from `rubric/rubric.ts`, which is tested. Edit the `.ts` file, not this copy.
+The source below is a snapshot of `src/engine/rules/rubric.ts` taken when the research was written. The live, tested file has since moved into the app and gained the changes listed in the implementation plan. Edit that file, not this copy.
 
 ```ts
 /**

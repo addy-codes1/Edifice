@@ -1,6 +1,4 @@
-// Run: node --test research/rubric/rubric.test.ts   (Node >= 23.6 strips types natively)
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, expect } from 'vitest';
 import {
   ZONES, classifyBuilding, ruleZonePermitsCondo, ruleRoadExceptionAccess, ruleHighRiseSiteFrontage,
   roadSetbackFromBoundary_m, boundaryClearance_m, minDistanceFromNearRoadEdge_m, maxHeightAtPoint_m,
@@ -8,10 +6,10 @@ import {
   ruleBuildingControlOpenSpace, ruleMinUnitSize, requiredParking, maxResidentialWithParking, ruleEIA,
   ruleY10OtherUses, ruleFrontSpace, capacitySummary, toRaiNganWah, waterSetback_m,
   hotelParkingByRooms, ruleEIAByUse, isPublicBuildingUse, ruleBkkRetail2548Area3, resolveRoadWidth, cornerChamfer,
-} from './rubric.ts';
-import type { BuildingFacts } from './rubric.ts';
+} from './rubric';
+import type { BuildingFacts } from './rubric';
 
-const close = (a: number, b: number, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
+const close = (a: number, b: number, tol = 1e-6) => expect(Math.abs(a - b), `${a} != ${b}`).toBeLessThanOrEqual(tol);
 
 // A mid-size condo used by several tests.
 const lowRise: BuildingFacts = {
@@ -20,21 +18,21 @@ const lowRise: BuildingFacts = {
 };
 
 test('zone table matches the gazette (spot checks)', () => {
-  assert.equal(ZONES.Y10.far, 8); close(ZONES.Y10.osr!, 0.04);
-  assert.equal(ZONES.P3.far, 7); close(ZONES.P3.osr!, 0.045);
-  assert.equal(ZONES.P5.far, 10); close(ZONES.P5.osr!, 0.03);
-  assert.equal(ZONES.Y1.far, 1); close(ZONES.Y1.osr!, 0.40);
+  expect(ZONES.Y10.far).toBe(8); close(ZONES.Y10.osr!, 0.04);
+  expect(ZONES.P3.far).toBe(7); close(ZONES.P3.osr!, 0.045);
+  expect(ZONES.P5.far).toBe(10); close(ZONES.P5.osr!, 0.03);
+  expect(ZONES.Y1.far).toBe(1); close(ZONES.Y1.osr!, 0.40);
 });
 
 test('classification thresholds', () => {
   const c = classifyBuilding(lowRise);
-  assert.deepEqual(c, { isHighRise: false, isExtraLarge: false, isLarge: true });
-  assert.equal(classifyBuilding({ ...lowRise, roofDeckHeightAboveGround_m: 23.0 }).isHighRise, true);
-  assert.equal(classifyBuilding({ ...lowRise, totalFloorArea_m2: 10_000 }).isExtraLarge, true);
-  assert.equal(classifyBuilding({ ...lowRise, totalFloorArea_m2: 9_999.99 }).isExtraLarge, false);
+  expect(c).toEqual({ isHighRise: false, isExtraLarge: false, isLarge: true });
+  expect(classifyBuilding({ ...lowRise, roofDeckHeightAboveGround_m: 23.0 }).isHighRise).toBe(true);
+  expect(classifyBuilding({ ...lowRise, totalFloorArea_m2: 10_000 }).isExtraLarge).toBe(true);
+  expect(classifyBuilding({ ...lowRise, totalFloorArea_m2: 9_999.99 }).isExtraLarge).toBe(false);
   // 15 m and 1,500 m² is large; 14.9 m and 1,500 m² is not.
-  assert.equal(classifyBuilding({ ...lowRise, roofDeckHeightAboveGround_m: 15, totalFloorArea_m2: 1_500, maxSingleFloorArea_m2: 500 }).isLarge, true);
-  assert.equal(classifyBuilding({ ...lowRise, roofDeckHeightAboveGround_m: 14.9, totalFloorArea_m2: 1_500, maxSingleFloorArea_m2: 500 }).isLarge, false);
+  expect(classifyBuilding({ ...lowRise, roofDeckHeightAboveGround_m: 15, totalFloorArea_m2: 1_500, maxSingleFloorArea_m2: 500 }).isLarge).toBe(true);
+  expect(classifyBuilding({ ...lowRise, roofDeckHeightAboveGround_m: 14.9, totalFloorArea_m2: 1_500, maxSingleFloorArea_m2: 500 }).isLarge).toBe(false);
 });
 
 test('TV-6 road building-line setback table (E-1)', () => {
@@ -75,11 +73,11 @@ test('TV-8 governing road: corner plot uses the wider road only if length along 
     { id: 'soi', rowWidth_m: 8, distanceToBuilding_m: 3, isPublic: true },
     { id: 'main', rowWidth_m: 30, distanceToBuilding_m: 6, isPublic: true },
   ];
-  assert.equal(governingRoadForHeight({ roads, configuration: 'corner', buildingLengthAlongNarrower_m: 50 }).road!.id, 'main');
-  assert.equal(governingRoadForHeight({ roads, configuration: 'corner', buildingLengthAlongNarrower_m: 61 }).road!.id, 'soi');
-  assert.equal(governingRoadForHeight({ roads, configuration: 'single' }).road!.id, 'soi');
+  expect(governingRoadForHeight({ roads, configuration: 'corner', buildingLengthAlongNarrower_m: 50 }).road!.id).toBe('main');
+  expect(governingRoadForHeight({ roads, configuration: 'corner', buildingLengthAlongNarrower_m: 61 }).road!.id).toBe('soi');
+  expect(governingRoadForHeight({ roads, configuration: 'single' }).road!.id).toBe('soi');
   const wide = [...roads, { id: 'vibhavadi', rowWidth_m: 80, distanceToBuilding_m: 90, isPublic: true, accessWidthToRoad_m: 12 }];
-  assert.equal(governingRoadForHeight({ roads: wide, configuration: 'single' }).road!.id, 'vibhavadi');
+  expect(governingRoadForHeight({ roads: wide, configuration: 'single' }).road!.id).toBe('vibhavadi');
 });
 
 test('TV-1 soi 8 m, 40×40 plot in ย.10: low-rise regime, coverage binds, FAR 5.6 of 8', () => {
@@ -87,7 +85,7 @@ test('TV-1 soi 8 m, 40×40 plot in ย.10: low-rise regime, coverage binds, FAR 
   const W = 8;
   // Gate: high-rise needs ROW >= 10 m.
   const hrCls = classifyBuilding({ ...lowRise, roofDeckHeightAboveGround_m: 40, totalFloorArea_m2: 12_800 });
-  assert.equal(ruleHighRiseSiteFrontage(hrCls, 12_800, [{ roadROW_m: W, roadIsPublic: true, length_m: 40, roadContinuesToPublicROW_m: 10 }], 12).status, 'FAIL');
+  expect(ruleHighRiseSiteFrontage(hrCls, 12_800, [{ roadROW_m: W, roadIsPublic: true, length_m: 40, roadContinuesToPublicROW_m: 10 }], 12).status).toBe('FAIL');
   // Low-rise envelope.
   const cls = classifyBuilding(lowRise);
   const front = Math.max(roadSetbackFromBoundary_m(W, lowRise, cls), minDistanceFromNearRoadEdge_m(lowRise.topHeightAboveRoad_m, W));
@@ -103,18 +101,18 @@ test('TV-1 soi 8 m, 40×40 plot in ย.10: low-rise regime, coverage binds, FAR 
   const gfa = 8 * footprint;
   close(gfa, 8_960);
   close(gfa / A, 5.6);
-  assert.equal(rulePlanFAR('Y10', A, gfa, 0).status, 'PASS');
+  expect(rulePlanFAR('Y10', A, gfa, 0).status).toBe('PASS');
   const open = A - footprint;
-  assert.equal(rulePlanOSR('Y10', open, gfa).status, 'PASS'); // 480 / 8,960 = 5.36% >= 4%
-  for (const r of ruleBuildingControlOpenSpace(A, open, footprint)) assert.equal(r.status, 'PASS');
+  expect(rulePlanOSR('Y10', open, gfa).status).toBe('PASS'); // 480 / 8,960 = 5.36% >= 4%
+  for (const r of ruleBuildingControlOpenSpace(A, open, footprint)) expect(r.status).toBe('PASS');
   const cap = capacitySummary({ zone: 'Y10', plotArea_m2: A, bonusFraction: 0, regime: 'low-rise', frontRoadROW_m: W, groundCoverage_m2: footprint, envelopeCapacity_m2: gfa });
-  assert.equal(cap.binding, 'envelope');
+  expect(cap.binding).toBe('envelope');
   // Parking (I-4, I-13): 30 m² gross per space, all units < 60 m².
   const split = maxResidentialWithParking(gfa, 30);
   close(split.residential_m2, 7_160);
-  assert.equal(split.spaces, 60);
-  assert.equal(requiredParking({ unitAreas_m2: [], nonParkingFloorArea_m2: split.residential_m2, isLarge: true }), 60);
-  assert.equal(ruleEIA(140, split.residential_m2).status, 'FLAG');
+  expect(split.spaces).toBe(60);
+  expect(requiredParking({ unitAreas_m2: [], nonParkingFloorArea_m2: split.residential_m2, isLarge: true })).toBe(60);
+  expect(ruleEIA(140, split.residential_m2).status).toBe('FLAG');
 });
 
 test('TV-2 same plot on a 12 m road: high-rise wedding cake reaches FAR 8 in 18 storeys', () => {
@@ -122,8 +120,8 @@ test('TV-2 same plot on a 12 m road: high-rise wedding cake reaches FAR 8 in 18 
   const W = 12;
   const far = ZONES.Y10.far! * A; // 12,800
   const hrCls = classifyBuilding({ roofDeckHeightAboveGround_m: 57.6, topHeightAboveRoad_m: 58.8, storeysAboveGround: 18, totalFloorArea_m2: far, maxSingleFloorArea_m2: 784 });
-  assert.equal(hrCls.isHighRise, true);
-  assert.equal(ruleHighRiseSiteFrontage(hrCls, far, [{ roadROW_m: W, roadIsPublic: true, length_m: 40, roadContinuesToPublicROW_m: 10 }], 12).status, 'PASS');
+  expect(hrCls.isHighRise).toBe(true);
+  expect(ruleHighRiseSiteFrontage(hrCls, far, [{ roadROW_m: W, roadIsPublic: true, length_m: 40, roadContinuesToPublicROW_m: 10 }], 12).status).toBe('PASS');
   const ring = 6; // MR33 ข้อ4 on every side
   const width = 40 - 2 * ring; // 28
   const fh = 3.2;
@@ -140,17 +138,17 @@ test('TV-2 same plot on a 12 m road: high-rise wedding cake reaches FAR 8 in 18 
     plates.push(plate);
     total += plate;
   }
-  assert.equal(storeys, 18);
+  expect(storeys).toBe(18);
   close(plates[9], 784); // storey 10 still full
   close(plates[10], 778.4); // storey 11 starts stepping
   close(plates.slice(0, 17).reduce((a, b) => a + b, 0), 12_348, 1e-6);
   close(plates[17], 452, 1e-6);
   // Open space: everything outside the 28 × 28 base = 816 m², all of it the 6 m fire ring.
   const open = A - 784;
-  assert.equal(rulePlanOSR('Y10', open, far).status, 'PASS');
+  expect(rulePlanOSR('Y10', open, far).status).toBe('PASS');
   // With the fire lane not counted as permeable (I-15 default), A-4 fails: the tower must shrink.
-  assert.equal(rulePermeable(open, 0, open, false).status, 'FAIL');
-  assert.equal(rulePermeable(open, 0, open, true).status, 'PASS');
+  expect(rulePermeable(open, 0, open, false).status).toBe('FAIL');
+  expect(rulePermeable(open, 0, open, true).status).toBe('PASS');
 });
 
 test('TV-3 30,000 m² split: a 16 m road caps a bonus-boosted 2-rai ย.10 project', () => {
@@ -161,7 +159,7 @@ test('TV-3 30,000 m² split: a 16 m road caps a bonus-boosted 2-rai ย.10 proje
   const capOn20 = capacitySummary({ zone: 'Y10', plotArea_m2: A, bonusFraction: bonus, regime: 'high-rise', frontRoadROW_m: 20, groundCoverage_m2: 1_000, envelopeCapacity_m2: 1e9 });
   close(capOn20.maxGFA_m2, 30_720);
   const cls = classifyBuilding({ roofDeckHeightAboveGround_m: 80, topHeightAboveRoad_m: 81, storeysAboveGround: 25, totalFloorArea_m2: 30_720, maxSingleFloorArea_m2: 1_300 });
-  assert.equal(ruleHighRiseSiteFrontage(cls, 30_720, [{ roadROW_m: 16, roadIsPublic: true, length_m: 40, roadContinuesToPublicROW_m: 30 }], 12).status, 'FAIL');
+  expect(ruleHighRiseSiteFrontage(cls, 30_720, [{ roadROW_m: 16, roadIsPublic: true, length_m: 40, roadContinuesToPublicROW_m: 30 }], 12).status).toBe('FAIL');
 });
 
 test('TV-4 FAR bonus arithmetic (PLAN ข้อ 52-57)', () => {
@@ -178,116 +176,116 @@ test('TV-4 FAR bonus arithmetic (PLAN ข้อ 52-57)', () => {
   close(farBonusFraction({ zone: 'Y10', plotArea_m2: 1_600, publicOpenSpace_m2: 500, isPublicBuilding: false }).fraction, 0);
   // พ.5: bonus lifts plan FAR to 12, but MR33 caps a high-rise at 10.
   const hr = classifyBuilding({ roofDeckHeightAboveGround_m: 100, topHeightAboveRoad_m: 101, storeysAboveGround: 30, totalFloorArea_m2: 19_200, maxSingleFloorArea_m2: 900 });
-  assert.equal(rulePlanFAR('P5', 1_600, 19_200, 0.2).status, 'PASS');
-  assert.equal(ruleHighRiseFAR10(hr, 1_600, 19_200).status, 'FAIL');
+  expect(rulePlanFAR('P5', 1_600, 19_200, 0.2).status).toBe('PASS');
+  expect(ruleHighRiseFAR10(hr, 1_600, 19_200).status).toBe('FAIL');
 });
 
 test('TV-5 parking: 40 units >= 60 m² vs 1 per 120 m²', () => {
   const units = [...Array(60).fill(35), ...Array(40).fill(65)];
-  assert.equal(requiredParking({ unitAreas_m2: units, nonParkingFloorArea_m2: 9_000, isLarge: true }), 75);
-  assert.equal(requiredParking({ unitAreas_m2: units, nonParkingFloorArea_m2: 9_000, isLarge: false }), 40);
-  assert.equal(ruleMinUnitSize([19.5, 35]).status, 'FAIL');
-  assert.equal(ruleMinUnitSize([20, 35]).status, 'PASS');
+  expect(requiredParking({ unitAreas_m2: units, nonParkingFloorArea_m2: 9_000, isLarge: true })).toBe(75);
+  expect(requiredParking({ unitAreas_m2: units, nonParkingFloorArea_m2: 9_000, isLarge: false })).toBe(40);
+  expect(ruleMinUnitSize([19.5, 35]).status).toBe('FAIL');
+  expect(ruleMinUnitSize([20, 35]).status).toBe('PASS');
 });
 
 test('TV-7 zone gate for condos in พ.3, ย.7 and ย.10', () => {
-  assert.equal(ruleZonePermitsCondo({ zone: 'P3', condoFloorArea_m2: 8_000, frontRoadROW_m: 12, within500mOfStation: false }).status, 'FAIL');
-  assert.equal(ruleZonePermitsCondo({ zone: 'P3', condoFloorArea_m2: 8_000, frontRoadROW_m: 16, within500mOfStation: false }).status, 'PASS');
-  assert.equal(ruleZonePermitsCondo({ zone: 'P3', condoFloorArea_m2: 12_000, frontRoadROW_m: 16, within500mOfStation: true }).status, 'PASS');
-  assert.equal(ruleZonePermitsCondo({ zone: 'P3', condoFloorArea_m2: 12_000, frontRoadROW_m: 16, within500mOfStation: false }).status, 'FAIL');
-  assert.equal(ruleZonePermitsCondo({ zone: 'Y7', condoFloorArea_m2: 10_000, frontRoadROW_m: 8, within500mOfStation: false }).status, 'PASS');
-  assert.equal(ruleZonePermitsCondo({ zone: 'Y7', condoFloorArea_m2: 10_001, frontRoadROW_m: 8, within500mOfStation: false }).status, 'FAIL');
-  assert.equal(ruleZonePermitsCondo({ zone: 'Y10', condoFloorArea_m2: 50_000, frontRoadROW_m: 6, within500mOfStation: false }).status, 'PASS');
-  assert.equal(ruleZonePermitsCondo({ zone: 'Y3', condoFloorArea_m2: 500, frontRoadROW_m: 6, within500mOfStation: false }).status, 'NEEDS_INPUT');
+  expect(ruleZonePermitsCondo({ zone: 'P3', condoFloorArea_m2: 8_000, frontRoadROW_m: 12, within500mOfStation: false }).status).toBe('FAIL');
+  expect(ruleZonePermitsCondo({ zone: 'P3', condoFloorArea_m2: 8_000, frontRoadROW_m: 16, within500mOfStation: false }).status).toBe('PASS');
+  expect(ruleZonePermitsCondo({ zone: 'P3', condoFloorArea_m2: 12_000, frontRoadROW_m: 16, within500mOfStation: true }).status).toBe('PASS');
+  expect(ruleZonePermitsCondo({ zone: 'P3', condoFloorArea_m2: 12_000, frontRoadROW_m: 16, within500mOfStation: false }).status).toBe('FAIL');
+  expect(ruleZonePermitsCondo({ zone: 'Y7', condoFloorArea_m2: 10_000, frontRoadROW_m: 8, within500mOfStation: false }).status).toBe('PASS');
+  expect(ruleZonePermitsCondo({ zone: 'Y7', condoFloorArea_m2: 10_001, frontRoadROW_m: 8, within500mOfStation: false }).status).toBe('FAIL');
+  expect(ruleZonePermitsCondo({ zone: 'Y10', condoFloorArea_m2: 50_000, frontRoadROW_m: 6, within500mOfStation: false }).status).toBe('PASS');
+  expect(ruleZonePermitsCondo({ zone: 'Y3', condoFloorArea_m2: 500, frontRoadROW_m: 6, within500mOfStation: false }).status).toBe('NEEDS_INPUT');
   // Relying on the 16 m road needs PLAN ข้อ 36(3): frontage >= 16 m, connections >= 16 / 12 m, depth <= 300 m.
-  assert.equal(ruleRoadExceptionAccess({ requiredROW_m: 16, thatRoadROW_m: 16, frontageOnThatRoad_m: 15, farthestPlotPointFromROWEdge_m: 80, connectingROW_endA_m: 30, connectingROW_endB_m: 12 }).status, 'FAIL');
-  assert.equal(ruleRoadExceptionAccess({ requiredROW_m: 16, thatRoadROW_m: 16, frontageOnThatRoad_m: 16, farthestPlotPointFromROWEdge_m: 80, connectingROW_endA_m: 30, connectingROW_endB_m: 12 }).status, 'PASS');
-  assert.equal(ruleRoadExceptionAccess({ requiredROW_m: 16, thatRoadROW_m: 16, frontageOnThatRoad_m: 16, farthestPlotPointFromROWEdge_m: 80 }).status, 'NEEDS_INPUT');
+  expect(ruleRoadExceptionAccess({ requiredROW_m: 16, thatRoadROW_m: 16, frontageOnThatRoad_m: 15, farthestPlotPointFromROWEdge_m: 80, connectingROW_endA_m: 30, connectingROW_endB_m: 12 }).status).toBe('FAIL');
+  expect(ruleRoadExceptionAccess({ requiredROW_m: 16, thatRoadROW_m: 16, frontageOnThatRoad_m: 16, farthestPlotPointFromROWEdge_m: 80, connectingROW_endA_m: 30, connectingROW_endB_m: 12 }).status).toBe('PASS');
+  expect(ruleRoadExceptionAccess({ requiredROW_m: 16, thatRoadROW_m: 16, frontageOnThatRoad_m: 16, farthestPlotPointFromROWEdge_m: 80 }).status).toBe('NEEDS_INPUT');
 });
 
 test('EIA, ย.10 podium uses, front space, water setback, land units', () => {
-  assert.equal(ruleEIA(79, 3_999).status, 'PASS');
-  assert.equal(ruleEIA(80, 3_000).status, 'FLAG');
-  assert.equal(ruleEIA(10, 4_000).status, 'FLAG');
+  expect(ruleEIA(79, 3_999).status).toBe('PASS');
+  expect(ruleEIA(80, 3_000).status).toBe('FLAG');
+  expect(ruleEIA(10, 4_000).status).toBe('FLAG');
   const uses = ruleY10OtherUses({ commerce_m2: 6_000, office_m2: 0, hotelRooms: 0, frontRoadROW_m: 8, within500mOfStation: false });
-  assert.equal(uses[0].status, 'FAIL');
-  assert.equal(ruleY10OtherUses({ commerce_m2: 6_000, office_m2: 0, hotelRooms: 0, frontRoadROW_m: 12, within500mOfStation: false })[0].status, 'PASS');
+  expect(uses[0].status).toBe('FAIL');
+  expect(ruleY10OtherUses({ commerce_m2: 6_000, office_m2: 0, hotelRooms: 0, frontRoadROW_m: 12, within500mOfStation: false })[0].status).toBe('PASS');
   // 28 × 28 tower 6 m from the road: 28 m face > 112/8 = 14 m.
-  assert.equal(ruleFrontSpace({ storeysAboveGround: 18, topHeight_m: 58.8, buildingPerimeter_m: 112, roadFacingLengthWithin20m_m: 28 }).status, 'PASS');
-  assert.equal(ruleFrontSpace({ storeysAboveGround: 18, topHeight_m: 58.8, buildingPerimeter_m: 112, roadFacingLengthWithin20m_m: 0 }).status, 'NEEDS_INPUT');
+  expect(ruleFrontSpace({ storeysAboveGround: 18, topHeight_m: 58.8, buildingPerimeter_m: 112, roadFacingLengthWithin20m_m: 28 }).status).toBe('PASS');
+  expect(ruleFrontSpace({ storeysAboveGround: 18, topHeight_m: 58.8, buildingPerimeter_m: 112, roadFacingLengthWithin20m_m: 0 }).status).toBe('NEEDS_INPUT');
   close(waterSetback_m('canal', 8), 3);
   close(waterSetback_m('canal', 12), 6);
-  assert.deepEqual(toRaiNganWah(1_600), { rai: 1, ngan: 0, wah: 0 });
-  assert.deepEqual(toRaiNganWah(2_000), { rai: 1, ngan: 1, wah: 0 });
-  assert.deepEqual(toRaiNganWah(1_234), { rai: 0, ngan: 3, wah: 8.5 });
+  expect(toRaiNganWah(1_600)).toEqual({ rai: 1, ngan: 0, wah: 0 });
+  expect(toRaiNganWah(2_000)).toEqual({ rai: 1, ngan: 1, wah: 0 });
+  expect(toRaiNganWah(1_234)).toEqual({ rai: 0, ngan: 3, wah: 8.5 });
 });
 
 test('TV-9 other building types: parking, open space, EIA, bonuses', () => {
   // Hotel parking by rooms (BKK ข้อ 84(2)).
-  assert.equal(hotelParkingByRooms(30), 10);
-  assert.equal(hotelParkingByRooms(80), 20); // 10 + ceil(50/5)
-  assert.equal(hotelParkingByRooms(150), 29); // 24 + ceil(50/10)
+  expect(hotelParkingByRooms(30)).toBe(10);
+  expect(hotelParkingByRooms(80)).toBe(20); // 10 + ceil(50/5)
+  expect(hotelParkingByRooms(150)).toBe(29); // 24 + ceil(50/10)
   // MR7 lobby/commercial rule is larger here: 400/10 + 200/20 = 50.
-  assert.equal(requiredParking({ unitAreas_m2: [], nonParkingFloorArea_m2: 0, isLarge: false, hotelRooms: 150, hotelLobby_m2: 400, hotelCommercial_m2: 200 }), 50);
+  expect(requiredParking({ unitAreas_m2: [], nonParkingFloorArea_m2: 0, isLarge: false, hotelRooms: 150, hotelLobby_m2: 400, hotelCommercial_m2: 200 })).toBe(50);
   // Office: 1 per 60 m² of net office area beats 1 per 120 m² of floor area.
-  assert.equal(requiredParking({ unitAreas_m2: [], nonParkingFloorArea_m2: 15_000, isLarge: true, office_m2: 12_000 }), 200);
+  expect(requiredParking({ unitAreas_m2: [], nonParkingFloorArea_m2: 15_000, isLarge: true, office_m2: 12_000 })).toBe(200);
   // Restaurant: 10 for the first 150 m² + 1 per 20 m².
-  assert.equal(requiredParking({ unitAreas_m2: [], nonParkingFloorArea_m2: 0, isLarge: false, restaurantSeating_m2: 400 }), 23);
+  expect(requiredParking({ unitAreas_m2: [], nonParkingFloorArea_m2: 0, isLarge: false, restaurantSeating_m2: 400 })).toBe(23);
   // Non-residential open space is 10%, residential 30%.
-  assert.equal(ruleBuildingControlOpenSpace(1_600, 200, 1_000, false)[0].status, 'PASS');
-  assert.equal(ruleBuildingControlOpenSpace(1_600, 200, 1_000, true)[0].status, 'FAIL');
+  expect(ruleBuildingControlOpenSpace(1_600, 200, 1_000, false)[0].status).toBe('PASS');
+  expect(ruleBuildingControlOpenSpace(1_600, 200, 1_000, true)[0].status).toBe('FAIL');
   // EIA.
   const hr = classifyBuilding({ roofDeckHeightAboveGround_m: 60, topHeightAboveRoad_m: 61, storeysAboveGround: 15, totalFloorArea_m2: 12_000, maxSingleFloorArea_m2: 900 });
   const lr = classifyBuilding(lowRise);
-  assert.equal(ruleEIAByUse({ use: 'hotel', hotelRooms: 79, usableFloorArea_m2: 3_000, cls: lr }).status, 'PASS');
-  assert.equal(ruleEIAByUse({ use: 'hotel', hotelRooms: 80, usableFloorArea_m2: 3_000, cls: lr }).status, 'FLAG');
-  assert.equal(ruleEIAByUse({ use: 'office', usableFloorArea_m2: 12_000, cls: hr }).status, 'FLAG');
-  assert.equal(ruleEIAByUse({ use: 'office', usableFloorArea_m2: 8_000, cls: lr }).status, 'PASS');
-  assert.equal(ruleEIAByUse({ use: 'condo', units: 60, usableFloorArea_m2: 3_500, cls: hr, dailyGoodsRetail_m2: 500 }).status, 'FLAG');
+  expect(ruleEIAByUse({ use: 'hotel', hotelRooms: 79, usableFloorArea_m2: 3_000, cls: lr }).status).toBe('PASS');
+  expect(ruleEIAByUse({ use: 'hotel', hotelRooms: 80, usableFloorArea_m2: 3_000, cls: lr }).status).toBe('FLAG');
+  expect(ruleEIAByUse({ use: 'office', usableFloorArea_m2: 12_000, cls: hr }).status).toBe('FLAG');
+  expect(ruleEIAByUse({ use: 'office', usableFloorArea_m2: 8_000, cls: lr }).status).toBe('PASS');
+  expect(ruleEIAByUse({ use: 'condo', units: 60, usableFloorArea_m2: 3_500, cls: hr, dailyGoodsRetail_m2: 500 }).status).toBe('FLAG');
   // Bonuses: a hotel is a public building, so ข้อ 53 applies; ข้อ 54 needs a listed park-and-ride station.
-  assert.equal(isPublicBuildingUse('hotel'), true);
-  assert.equal(isPublicBuildingUse('office'), false);
+  expect(isPublicBuildingUse('hotel')).toBe(true);
+  expect(isPublicBuildingUse('office')).toBe(false);
   close(farBonusFraction({ zone: 'Y10', plotArea_m2: 1_600, isPublicBuilding: true, publicOpenSpace_m2: 300 }).fraction, 0.1171875);
   close(farBonusFraction({ zone: 'Y10', plotArea_m2: 1_600, isPublicBuilding: true, extraPublicParkingSpaces: 50, within500mOfListedParkAndRideStation: false }).fraction, 0);
 });
 
 test('TV-10 BMA retail ordinance 2548, Area 3', () => {
   const ok = { frontRoadROW_m: 31, connectsToEqualOrWiderPublicRoad: true, drivewayDistanceToMajorJunction_m: 250, frontSetback_m: 55, sideRearSetback_m: 6, openSpaceFractionOfPlot: 0.35, plantedFractionOfOpenSpace: 0.6, distanceToTempleSchoolHospitalMonument_m: 600 };
-  assert.equal(ruleBkkRetail2548Area3({ ...ok, dailyGoodsRetailUsable_m2: 250 }).status, 'N/A');
-  assert.equal(ruleBkkRetail2548Area3({ ...ok, dailyGoodsRetailUsable_m2: 1_200 }).status, 'FAIL');
-  assert.equal(ruleBkkRetail2548Area3({ ...ok, dailyGoodsRetailUsable_m2: 800, frontRoadROW_m: 24 }).status, 'FAIL'); // Thong Lo is 24 m
-  assert.equal(ruleBkkRetail2548Area3({ ...ok, dailyGoodsRetailUsable_m2: 800 }).status, 'PASS');
-  assert.equal(ruleBkkRetail2548Area3({ dailyGoodsRetailUsable_m2: 800, frontRoadROW_m: 31 }).status, 'NEEDS_INPUT');
+  expect(ruleBkkRetail2548Area3({ ...ok, dailyGoodsRetailUsable_m2: 250 }).status).toBe('N/A');
+  expect(ruleBkkRetail2548Area3({ ...ok, dailyGoodsRetailUsable_m2: 1_200 }).status).toBe('FAIL');
+  expect(ruleBkkRetail2548Area3({ ...ok, dailyGoodsRetailUsable_m2: 800, frontRoadROW_m: 24 }).status).toBe('FAIL'); // Thong Lo is 24 m
+  expect(ruleBkkRetail2548Area3({ ...ok, dailyGoodsRetailUsable_m2: 800 }).status).toBe('PASS');
+  expect(ruleBkkRetail2548Area3({ dailyGoodsRetailUsable_m2: 800, frontRoadROW_m: 31 }).status).toBe('NEEDS_INPUT');
 });
 
 test('TV-11 road width resolution with real BMA register values in ย.10-8', () => {
   // ซอยเอกมัย 4: register ROW 10.0 = surface 10.0 → usable but flagged twice.
   const ek4 = resolveRoadWidth({ bmaRegister_m: 10, bmaSurface_m: 10 });
-  assert.equal(ek4.source, 'bma-register');
-  assert.equal(ek4.rowForGates_m, 10);
-  assert.equal(ek4.warnings.length, 2);
+  expect(ek4.source).toBe('bma-register');
+  expect(ek4.rowForGates_m).toBe(10);
+  expect(ek4.warnings.length).toBe(2);
   // A survey overrides the register.
-  assert.equal(resolveRoadWidth({ surveyed_m: 9.4, bmaRegister_m: 10 }).rowForGates_m, 9.4);
+  expect(resolveRoadWidth({ surveyed_m: 9.4, bmaRegister_m: 10 }).rowForGates_m).toBe(9.4);
   // ซอยเอกมัย 12 (ซอยเจริญใจ) = plan road ข 49, planned 16 m: gates use 10 m, setbacks use 16 m, edge moves 3 m.
   const cj = resolveRoadWidth({ bmaRegister_m: 10, bmaSurface_m: 10, planAnnex_m: 16 });
-  assert.equal(cj.rowForGates_m, 10);
-  assert.equal(cj.rowForSetbacks_m, 16);
+  expect(cj.rowForGates_m).toBe(10);
+  expect(cj.rowForSetbacks_m).toBe(16);
   close(cj.wideningShiftIntoPlot_m, 3);
   // ถนนสุขุมวิท 55 (ทองหล่อ): 24 m with separate footpaths → no warnings.
-  assert.equal(resolveRoadWidth({ bmaRegister_m: 24, bmaSurface_m: 18 }).warnings.length, 0);
+  expect(resolveRoadWidth({ bmaRegister_m: 24, bmaSurface_m: 18 }).warnings.length).toBe(0);
   // Unknown private soi → nothing to gate on.
-  assert.equal(resolveRoadWidth({}).rowForGates_m, null);
+  expect(resolveRoadWidth({}).rowForGates_m).toBe(null);
 });
 
 test('TV-12 corner chamfer on irregular plots (MR55 ข้อ 5, BKK ข้อ 51)', () => {
   const c = cornerChamfer(90, 6, 8);
-  assert.equal(c.required, true);
-  assert.equal(c.buildingExcluded, true);
+  expect(c.required).toBe(true);
+  expect(c.buildingExcluded).toBe(true);
   close(c.leg_m, 4 / Math.SQRT2, 1e-9); // 2.83 m along each edge
   close(c.area_m2, 4, 1e-9);
-  assert.equal(cornerChamfer(90, 6, 24).buildingExcluded, false); // fence only
-  assert.equal(cornerChamfer(140, 6, 6).required, false);
-  assert.equal(cornerChamfer(90, 2.5, 6).required, false);
+  expect(cornerChamfer(90, 6, 24).buildingExcluded).toBe(false); // fence only
+  expect(cornerChamfer(140, 6, 6).required).toBe(false);
+  expect(cornerChamfer(90, 2.5, 6).required).toBe(false);
   // An acute corner loses more land: 60° gives 4 m legs.
   close(cornerChamfer(60, 6, 6).leg_m, 4, 1e-9);
 });

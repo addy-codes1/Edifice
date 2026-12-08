@@ -460,7 +460,7 @@ export function farBonusFraction(i: FarBonusInput): { fraction: number; parts: R
   }
   // ข้อ 56 green building.
   if (i.greenLevel !== undefined && i.greenLevel > 0) {
-    const table = { 1: 0.05, 2: 0.1, 3: 0.15, 4: 0.2 } as const;
+    const table: Record<0 | 1 | 2 | 3 | 4, number> = { 0: 0, 1: 0.05, 2: 0.1, 3: 0.15, 4: 0.2 };
     parts.green = table[i.greenLevel];
   }
   // ข้อ 52 affordable housing: <= 20%, and added floor area <= 4 × affordable area.

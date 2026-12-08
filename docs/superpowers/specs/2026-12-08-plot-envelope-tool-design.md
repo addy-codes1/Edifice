@@ -1,7 +1,7 @@
 # Plot Envelope Tool for Bangkok ย.10-8: Design
 
 **Status:** draft for approval, 2026-12-08.
-**Legal basis:** [research/bangkok-condo-rules.md](../../../research/bangkok-condo-rules.md) and the tested rubric [research/rubric/rubric.ts](../../../research/rubric/rubric.ts) (17/17 tests pass). Those two files are the single source of truth for every rule. This document never restates a rule's numbers except as an example.
+**Legal basis:** [research/bangkok-condo-rules.md](../../../research/bangkok-condo-rules.md) and the tested rubric [src/engine/rules/rubric.ts](../../../src/engine/rules/rubric.ts) (17/17 tests pass). Those two files are the single source of truth for every rule. This document never restates a rule's numbers except as an example.
 
 ---
 
