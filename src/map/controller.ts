@@ -92,16 +92,13 @@ export class MapController {
     const ui = uiStore.getState();
     if (s.data && !this.zoneDrawn) {
       this.zoneDrawn = true;
-      const ring = s.data.zone[0];
-      this.zoneDS.entities.add({
-        id: 'zone-boundary',
-        polyline: {
-          positions: ringToC3([...ring, ring[0]], 0),
-          width: 2.5,
-          clampToGround: true,
-          material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString('#7a5cff'), dashLength: 18 }),
-        },
-      });
+      this.drawZone(s, ui.baseHeightM);
+      if (this.tileset && !s.state.plot) {
+        // before any plot exists, take the ground height at the zone centre (spec call 14)
+        const r = s.data.zone[0];
+        const c = toLonLat([r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length]);
+        void this.sampleBase(c).then((h) => { if (!this.destroyed && !appStore.getState().state.plot) setUi({ baseHeightM: h }); });
+      }
     }
     const plotKey = JSON.stringify(s.state.plot?.lonlat ?? null);
     if (plotKey !== this.lastPlotKey) {
@@ -122,8 +119,26 @@ export class MapController {
     if (s.evaluation !== prev?.evaluation || s.state !== prev?.state) this.redraw(s, ui);
   }
 
+  /** The ย.10-8 boundary as a raised dashed line that shows through buildings (photoreal or fallback). */
+  private drawZone(s: AppStore, baseH: number): void {
+    if (!s.data) return;
+    this.zoneDS.entities.removeAll();
+    const ring = s.data.zone[0];
+    const colour = Cesium.Color.fromCssColorString('#7a5cff');
+    this.zoneDS.entities.add({
+      id: 'zone-boundary',
+      polyline: {
+        positions: ringToC3([...ring, ring[0]], baseH + 1.5),
+        width: 3,
+        material: new Cesium.PolylineDashMaterialProperty({ color: colour, dashLength: 18 }),
+        depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: colour.withAlpha(0.55), dashLength: 18 }),
+      },
+    });
+  }
+
   private onUi(u: UiState, prev: UiState | null): void {
     const s = appStore.getState();
+    if (u.baseHeightM !== prev?.baseHeightM && this.zoneDrawn) this.drawZone(s, u.baseHeightM);
     if (u.camera && u.camera !== prev?.camera) cameraPreset(this.viewer, u.camera.preset, s.state.plot?.lonlat ?? null, u.baseHeightM, 1.2, this.designHeight(s));
     if (u.drawing !== prev?.drawing) {
       if (u.drawing) this.draw.start(s.state.plot?.lonlat ?? null, u.baseHeightM);

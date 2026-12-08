@@ -97,7 +97,7 @@ export function showFallback(viewer: Cesium.Viewer, buildings: { features: GeoFe
   const scene = viewer.scene;
   scene.globe.show = true;
   if (viewer.imageryLayers.length === 0) {
-    viewer.imageryLayers.addImageryProvider(new Cesium.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' }));
+    viewer.imageryLayers.addImageryProvider(new Cesium.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/', maximumLevel: 19 }));
   }
   if (!buildings || fallbackPrimitive) return;
   const instances: Cesium.GeometryInstance[] = [];

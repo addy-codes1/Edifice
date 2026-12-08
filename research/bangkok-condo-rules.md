@@ -1235,7 +1235,7 @@ These are judgement calls where the law is silent or ambiguous. Each one is a de
 | G-4 | Fire-lane permeability (I-15) | Decides how small a tower must be | Ask the BMA, or read the BMA guide on พื้นที่น้ำซึมผ่านได้ |
 | G-5 | Parking in FAR (I-4) | About 10–25% of GFA | A BMA practice note |
 | G-6 | Station list and planned lines | Matters only for zone gates outside ย.10 | List operating stations from OSM |
-| G-7 | Legal ROW of sois. The BMA register's ROW equals the paved width on every soi in ย.10-8. | Gates at 10, 12 and 16 m can flip | Prefill from the register with a flag. A user survey overrides it, and is required within 1 m of a threshold (§13). |
+| G-7 | Legal ROW of sois. The BMA register's ROW equals the paved width on every soi in ย.10-8. | Gates at 10, 12 and 16 m can flip | Prefill from the register with a flag. A user survey overrides it, and is required within 2 m of a threshold (§13, I-24). |
 | G-8 | ~~Zone polygons not published~~ **Resolved:** the BMA GIS publishes the official polygons | — | `data/zone_y10-8_bma.geojson` (§12) |
 | G-9 | Overlays | **BMA ordinances resolved:** the overlay layer shows only retail 2548 and signs 2549 on ย.10-8. The MR 2563 areas are elsewhere. | Airport height surfaces are still not checked |
 | G-13 | BMA GIS: no stated licence; building-height method and vintage unknown (`BL_DATE` is empty) | Attribution and reuse terms; height accuracy | Attribute BMA CPUD. Treat heights as context, not legal input. |
