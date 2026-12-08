@@ -44,6 +44,14 @@ export function roadCoreHalfWidth(r: RoadRecord): number {
   return Math.max(1, row / 2 - ROAD_EDGE_TOL_M);
 }
 
+// city data is static: each road's no-go band is built once
+const bandCache = new WeakMap<RoadRecord, MultiPolygon>();
+function roadBand(road: RoadRecord): MultiPolygon {
+  let b = bandCache.get(road);
+  if (!b) { b = unionAll(road.centreline.map((l) => bufferPolyline(l, roadCoreHalfWidth(road)))); bandCache.set(road, b); }
+  return b;
+}
+
 export function validatePlot(ring: Ring, data: CityData): PlotIssue[] {
   if (ring.length < 3) return [{ code: 'too-few-points', message: 'A plot needs at least 3 corners.' }];
   if (isSelfIntersecting(ring)) return [{ code: 'self-intersecting', message: 'The plot outline crosses itself. Move a corner so the edges do not cross.' }];
@@ -71,9 +79,8 @@ export function validatePlot(ring: Ring, data: CityData): PlotIssue[] {
   const bb = bbox(ring);
   for (const road of data.roads) {
     const core = roadCoreHalfWidth(road);
-    const parts = road.centreline.filter((l) => bboxNear(bb, l, core + 50));
-    if (parts.length === 0) continue;
-    const band = unionAll(parts.map((l) => bufferPolyline(l, core)));
+    if (!road.centreline.some((l) => bboxNear(bb, l, core + 1))) continue;
+    const band = roadBand(road);
     const hit = intersection([plot], band);
     if (area(hit) > NOISE_M2) {
       issues.push({ code: 'crosses-road', message: `The plot crosses ${road.name}. Draw the plot up to the road edge, not over it.`, at: centroid(hit), name: road.name });

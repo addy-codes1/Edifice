@@ -152,8 +152,10 @@ export function lowRiseDesign(site: Site, t: TypeInputs, floors: number | 'best'
       const fpA = area(fp);
       let total = 0;
       let largest = fpA;
+      const memo = new Map<MultiPolygon, number>(); // storeys E-4 does not touch share one plate object
       for (const e of env) {
-        const a = area(intersection(fp, e.plate));
+        let a = memo.get(e.plate);
+        if (a === undefined) { a = area(intersection(fp, e.plate)); memo.set(e.plate, a); }
         total += a;
         largest = Math.max(largest, a);
       }
@@ -169,7 +171,12 @@ export function lowRiseDesign(site: Site, t: TypeInputs, floors: number | 'best'
     const { footprint } = coverageSearch(site, env[0].plate, ok);
     ok(footprint);
     const coverageRule = slack.a3 < slack.a5 ? 'A-3' : 'A-5';
-    const raw = env.map((e) => blankStorey(e.storey, intersection(footprint, e.plate)));
+    const plateMemo = new Map<MultiPolygon, MultiPolygon>();
+    const raw = env.map((e) => {
+      let p = plateMemo.get(e.plate);
+      if (!p) { p = intersection(footprint, e.plate); plateMemo.set(e.plate, p); }
+      return blankStorey(e.storey, p);
+    });
     const isLarge = raw.reduce((a, s) => a + s.grossM2, 0) > 2_000;
 
     let storeys: DesignStorey[];

@@ -49,7 +49,23 @@ export function clampControls(c: DesignControls, best: Required<DesignControls>)
   };
 }
 
+// designs are memoised so moving one design's control does not recompute the other
+const memo = new Map<string, Design>();
+function memoKey(site: Site, strategy: Strategy, t: TypeInputs, c: DesignControls, id: string): string {
+  return JSON.stringify([id, strategy, site.plot[0], site.areaForFarM2, site.edgeRoad, site.roads.map((r) => [r.road.id, r.width.rowForGates_m, r.width.rowForSetbacks_m, r.width.wideningShiftIntoPlot_m, r.isPublic]), t, c]);
+}
+
 export function designFor(site: Site, strategy: Strategy, t: TypeInputs, c: DesignControls, id: 'A' | 'B'): Design {
+  const k = memoKey(site, strategy, t, c, id);
+  const hit = memo.get(k);
+  if (hit) return hit;
+  const d = computeDesign(site, strategy, t, c, id);
+  if (memo.size > 16) memo.delete(memo.keys().next().value as string);
+  memo.set(k, d);
+  return d;
+}
+
+function computeDesign(site: Site, strategy: Strategy, t: TypeInputs, c: DesignControls, id: 'A' | 'B'): Design {
   const best = bestControls(site, strategy, t);
   const controls = clampControls(c, best);
   const atBest = c.floors === undefined || controls.floors === best.floors;

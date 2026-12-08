@@ -118,12 +118,28 @@ export function towerCore(site: Site, t: TypeInputs, c: TowerControls, coverage 
   const r = openSpaceShare(t);
   const osr = ZONES[ZONE].osr as number;
   const best = c.floors === undefined;
+  // storeys the height plane does not touch share one plate object, so intersections are cached by plate
+  const rectCut = new Map<MultiPolygon, MultiPolygon>();
+  const towerPlate = (e: AllowedStorey): MultiPolygon => {
+    let v = rectCut.get(e.plate);
+    if (!v) { v = intersection(rectMP, e.plate); rectCut.set(e.plate, v); }
+    return v;
+  };
+  const rectA0 = rect ? area([rect]) : 0;
   const stack = (fp: MultiPolygon): DesignStorey[] => {
     const out: DesignStorey[] = [];
+    const fpCut = new Map<MultiPolygon, MultiPolygon>();
+    const onFp = (m: MultiPolygon): MultiPolygon => {
+      let v = fpCut.get(m);
+      if (!v) { v = intersection(fp, m); fpCut.set(m, v); }
+      return v;
+    };
+    // when the footprint holds the whole tower rectangle, tower storeys need no footprint cut
+    const towerInFp = rect !== null && Math.abs(area(onFp(rectMP)) - rectA0) < 1e-3;
     let cum = 0;
     for (let k = 0; k < env.length; k++) {
       const e = env[k];
-      const plate = k < P ? intersection(fp, e.plate) : intersection(intersection(rectMP, e.plate), fp);
+      const plate = k < P ? onFp(e.plate) : towerInFp ? towerPlate(e) : onFp(towerPlate(e));
       const s = blank(e, plate);
       out.push(s);
       cum += s.grossM2;

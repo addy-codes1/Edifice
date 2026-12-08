@@ -103,7 +103,9 @@ function bounds(mp: MultiPolygon): [number, number, number, number] {
 
 /** Widest s-interval [s0, s1] such that [s0, s1] × [w0, w1] lies inside the (framed) area. */
 function widestSpan(areaF: MultiPolygon, w0: number, w1: number, sMin: number, sMax: number): [number, number] | null {
-  const tol = 0.002;
+  // 5 cm tolerance: a 1 cm tilt of an edge must not block a whole band (storeys are clipped to the
+  // legal plate afterwards, so this only steadies the rectangle's placement)
+  const tol = 0.05;
   const lo = sMin - 1;
   const hi = sMax + 1;
   const band: Ring = [[lo, w0 + tol], [hi, w0 + tol], [hi, w1 - tol], [lo, w1 - tol]];
