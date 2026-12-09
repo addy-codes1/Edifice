@@ -9,7 +9,7 @@ import { createViewer, hideBuildingsOnPlot, loadGoogleTiles, showFallback } from
 import { cameraPreset } from './camera';
 import { ringToC3 } from './toCesium';
 import { loadBuildings } from '../state/loadData';
-import { toLonLat } from '../engine/geometry/frames';
+import { toLonLat, toUTM } from '../engine/geometry/frames';
 import type { LonLat } from '../engine/types';
 import { PlotLayer } from './plotLayer';
 import { FloorsLayer } from './floorsLayer';
@@ -72,20 +72,39 @@ export class MapController {
     if (!this.destroyed) showFallback(this.viewer, b);
   }
 
-  /** Ground height at a point: sampled from the photoreal tiles (with clipping off), 0 in fallback. */
-  async sampleBase(at: LonLat): Promise<number> {
-    if (!this.tileset) return 0;
-    const clip = this.tileset.clippingPolygons;
-    const was = clip ? clip.enabled : false;
-    if (clip) clip.enabled = false;
+  /**
+   * Ground height for the plot: sampled from the photoreal tiles on a ring of points 4 m outside the
+   * plot (streets, yards), never inside it, where existing buildings' roofs would be hit. Takes the
+   * second-lowest sample so one stray hit (a hole in the mesh) cannot drag it down. 0 in fallback.
+   */
+  async sampleGround(points: LonLat[]): Promise<number> {
+    if (!this.tileset || points.length === 0) return 0;
     try {
-      const [c] = await this.viewer.scene.sampleHeightMostDetailed([Cesium.Cartographic.fromDegrees(at[0], at[1])], [], 1);
-      return c && Number.isFinite(c.height) ? c.height : 0;
+      const out = await this.viewer.scene.sampleHeightMostDetailed(points.map(([lon, lat]) => Cesium.Cartographic.fromDegrees(lon, lat)), [], 1);
+      const hs = out.map((c) => c?.height).filter((h): h is number => typeof h === 'number' && Number.isFinite(h)).sort((a, b) => a - b);
+      if (hs.length === 0) return 0;
+      return hs.length >= 3 ? hs[1] : hs[0];
     } catch {
       return 0;
-    } finally {
-      if (clip) clip.enabled = was;
     }
+  }
+
+  /** Sample points 4 m outside each corner and edge midpoint of the plot. */
+  static ringAround(lonlat: LonLat[], outM = 4): LonLat[] {
+    const r = lonlat.map((p) => toUTM(p));
+    const cx = r.reduce((a, p) => a + p[0], 0) / r.length;
+    const cy = r.reduce((a, p) => a + p[1], 0) / r.length;
+    const pts: [number, number][] = [];
+    const push = (x: number, y: number): void => {
+      const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1;
+      pts.push([x + (dx / l) * outM, y + (dy / l) * outM]);
+    };
+    r.forEach((p, i) => {
+      const q = r[(i + 1) % r.length];
+      push(p[0], p[1]);
+      push((p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+    });
+    return pts.map((p) => toLonLat(p));
   }
 
   private onApp(s: AppStore, prev: AppStore | null): void {
@@ -96,8 +115,9 @@ export class MapController {
       if (this.tileset && !s.state.plot) {
         // before any plot exists, take the ground height at the zone centre (spec call 14)
         const r = s.data.zone[0];
-        const c = toLonLat([r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length]);
-        void this.sampleBase(c).then((h) => { if (!this.destroyed && !appStore.getState().state.plot) setUi({ baseHeightM: h }); });
+        const [cx, cy] = [r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length];
+        const around: LonLat[] = [[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60], [45, 45], [-45, -45]].map(([dx, dy]) => toLonLat([cx + dx, cy + dy]));
+        void this.sampleGround(around).then((h) => { if (!this.destroyed && !appStore.getState().state.plot) setUi({ baseHeightM: h }); });
       }
     }
     const plotKey = JSON.stringify(s.state.plot?.lonlat ?? null);
@@ -106,8 +126,7 @@ export class MapController {
       const lonlat = s.state.plot?.lonlat ?? null;
       hideBuildingsOnPlot(lonlat);
       if (lonlat && lonlat.length >= 3) {
-        const c: LonLat = [lonlat.reduce((a, p) => a + p[0], 0) / lonlat.length, lonlat.reduce((a, p) => a + p[1], 0) / lonlat.length];
-        void this.sampleBase(c).then((h) => { if (!this.destroyed) setUi({ baseHeightM: h }); });
+        void this.sampleGround(MapController.ringAround(lonlat)).then((h) => { if (!this.destroyed && JSON.stringify(appStore.getState().state.plot?.lonlat ?? null) === plotKey) setUi({ baseHeightM: h }); });
         this.fitPending = true;
       }
     }
