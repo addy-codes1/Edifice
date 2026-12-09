@@ -16,6 +16,9 @@ export function Drawer() {
   const setTab = (drawer: 'floors' | 'rules'): void => appStore.getState().set((s) => ({ view: { ...s.view, drawer } }));
   const ready = !!e && !!st.plot && e.site.issues.length === 0;
   const idx = st.view.design === 'B' || (st.view.design === 'compare' && swap) ? 1 : 0;
+  // the outer pane remounts only when the view mode changes (view change, 260 ms); the inner pane only
+  // when the tab changes (state flip, 120 ms). Data updates re-render in place and never move.
+  const mode = st.view.design === 'compare' ? 'compare' : 'single';
   return (
     <section className={`drawer${open ? ' open' : ''}${expanded ? ' expanded' : ''}`} aria-label="Results">
       <div className="drawer-bar">
@@ -30,7 +33,8 @@ export function Drawer() {
         </div>
       </div>
       {open && (
-        <div className="drawer-body">
+        <div className="drawer-body m-panel-fade">
+          <div key={mode} className="m-view"><div key={tab} className="m-flip">
           {!ready ? (
             <p className="hint">Results appear here once a valid plot is drawn.</p>
           ) : st.view.design === 'compare' ? (
@@ -43,6 +47,7 @@ export function Drawer() {
           ) : (
             <RulesList checks={e.checks[idx]} expanded={expanded} />
           )}
+          </div></div>
         </div>
       )}
     </section>

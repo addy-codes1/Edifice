@@ -78,7 +78,7 @@ export function StepBuilding() {
         </label>
       </details>
       {t.supermarketM2 > 0 && (
-        <div className="retail" data-testid="retail">
+        <div className="retail m-flip" data-testid="retail">
           {front < 30 ? (
             <p className="error" data-testid="g4-fail">Supermarket: {g4?.note ?? 'needs a 30 m public road (BMA retail ordinance 2548, Area 3).'} This plot's widest road is {front.toFixed(1)} m.</p>
           ) : (

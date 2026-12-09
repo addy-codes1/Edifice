@@ -21,7 +21,7 @@ function Question({ rr, no }: { rr: ResolvedRoad; no: number }) {
   const note = plannedNote(rr);
   const done = (a: RoadAnswer): void => { answer(rr.road.id, a); setUi({ roadQuestion: null }); };
   return (
-    <div className="question" data-testid={`question-${rr.road.id}`}>
+    <div className="question m-flip" data-testid={`question-${rr.road.id}`}>
       <p><span className="road-no">{no}</span>{q.lead} <strong>{q.recorded}</strong></p>
       {q.why && <p className="why" data-testid="why">{q.why}</p>}
       {q.caution && <p className="hint">{q.caution}</p>}
@@ -72,7 +72,7 @@ export function StepRoads() {
         const no = site.roads.indexOf(rr) + 1;
         const answered = rr.road.id in answers;
         return answered && open !== rr.road.id ? (
-          <button key={rr.road.id} type="button" className="chip" onClick={() => setUi({ roadQuestion: rr.road.id })} data-testid={`chip-${rr.road.id}`}>
+          <button key={rr.road.id} type="button" className="chip m-flip" onClick={() => setUi({ roadQuestion: rr.road.id })} data-testid={`chip-${rr.road.id}`}>
             <span className="road-no">{no}</span>{roadChipText(rr)} <span className="edit">Change</span>
           </button>
         ) : (

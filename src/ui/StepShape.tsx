@@ -15,8 +15,10 @@ function Slider({ label, k, id, value, min, max, step, legalMax, fmtV, testid }:
       <span className="track">
         <input type="range" min={min} max={max} step={step} value={value} onChange={(ev) => set(Number(ev.target.value))} data-testid={testid} />
         {legalMax !== undefined && (
-          <span className="legal-mark" style={{ left: `calc(${pct(legalMax)}% + ${(0.5 - pct(legalMax) / 100) * 16}px)` }} title={`Legal maximum: ${fmtV(legalMax)}`} data-testid={`${testid}-legal`}>
-            <em>max {fmtV(legalMax)}</em>
+          // a full-width carrier moved with transform: the mark glides when the legal range changes
+          <span className="legal-mark" style={{ transform: `translateX(calc(${pct(legalMax)}% + ${(0.5 - pct(legalMax) / 100) * 16}px))` }} title={`Legal maximum: ${fmtV(legalMax)}`} data-testid={`${testid}-legal`}>
+            <span className="line" />
+            <em style={{ transform: `translateX(${pct(legalMax) > 72 ? -100 : pct(legalMax) < 18 ? 0 : -50}%)` }}>max {fmtV(legalMax)}</em>
           </span>
         )}
       </span>
@@ -58,11 +60,11 @@ export function StepShape() {
             </>
           )}
           {over.length > 0 && (
-            <p className="error" data-testid="over-msg">
+            <p className="error m-flip" data-testid="over-msg">
               Design {id} is over the limit by {over.length} floor{over.length > 1 ? 's' : ''} ({ruleText[over[0].overRule ?? '']?.plainEn ?? over[0].overRule}, {ruleText[over[0].overRule ?? '']?.clause ?? ''}).
             </p>
           )}
-          {d.notes.includes('tower-clamped') && <p className="hint">The tower does not fit at that position; it sits at the nearest position that fits.</p>}
+          {d.notes.includes('tower-clamped') && <p className="hint m-flip">The tower does not fit at that position; it sits at the nearest position that fits.</p>}
           <button type="button" onClick={reset} data-testid="reset-best">Reset to best</button>
         </>
       )}

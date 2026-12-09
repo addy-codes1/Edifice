@@ -40,7 +40,7 @@ export function StepRail() {
               <span className="step-title">{title}</span>
               {step !== n && <span className="step-sum">{summaries[n]}</span>}
             </button>
-            {step === n && !disabled && <div className="step-body">{body}</div>}
+            {step === n && !disabled && <div className="step-body m-panel">{body}</div>}
           </section>
         );
       })}

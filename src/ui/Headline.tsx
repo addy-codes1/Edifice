@@ -43,11 +43,11 @@ export function Headline() {
         <div className="hl-sub">Open the Rules tab to see which rule fails.</div>
       )}
       {unsure && w1?.width.rowForGates_m != null && (
-        <div className="hl-alt" data-testid="headline-alt">If {m(w1.width.rowForGates_m)} or less: {line(unsure)} <span className="badge">survey required</span></div>
+        <div className="hl-alt m-flip" data-testid="headline-alt">If {m(w1.width.rowForGates_m)} or less: {line(unsure)} <span className="badge">survey required</span></div>
       )}
       {h && <div className="hl-sub">Design {h.designId} · stopped by: {h.bindingText}</div>}
       {over.map(({ d, n }) => (
-        <div key={d.id} className="hl-over" data-testid={`over-${d.id}`}>
+        <div key={d.id} className="hl-over m-flip" data-testid={`over-${d.id}`}>
           <span className="tag over">Over</span> Design {d.id} is over the limit by {n} floor{n > 1 ? 's' : ''} ({d.storeys.find((s) => s.status === 'over')?.overRule}). The legal best stays in the scorecard.
         </div>
       ))}

@@ -25,6 +25,12 @@
   --fs-figure: 22px;
   --radius: 6px;
 
+  /* motion: one scale, one curve. Nothing else in the app may set its own timing. */
+  --dur-flip: 120ms;   /* a state flip: something appears or changes in place */
+  --dur-panel: 200ms;  /* a panel opens */
+  --dur-view: 260ms;   /* the view changes */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   font-family: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Thai', 'Leelawadee UI', sans-serif;
   font-size: var(--fs-body);
   font-weight: 400;
@@ -150,8 +156,11 @@ details > summary { cursor: pointer; font-weight: 500; margin: 8px 0; }
 .slider .lbl strong { font-weight: 600; }
 .slider .track { position: relative; display: block; }
 .slider input[type='range'] { width: 100%; accent-color: var(--ink); }
-.legal-mark { position: absolute; top: -2px; width: 1px; height: 24px; background: var(--ink); transition: left 0.3s ease; pointer-events: none; }
-.legal-mark em { position: absolute; top: 24px; left: -24px; font-size: 11.5px; color: var(--muted); font-style: normal; white-space: nowrap; }
+/* the legal-max mark: a full-width carrier moved by transform, so the glide never forces layout */
+.slider .track { overflow-x: clip; }
+.legal-mark { position: absolute; left: 0; top: -2px; width: 100%; height: 24px; pointer-events: none; transition: transform var(--dur-panel) var(--ease-out); }
+.legal-mark .line { position: absolute; left: 0; top: 0; width: 1px; height: 24px; background: var(--ink); }
+.legal-mark em { position: absolute; top: 24px; left: 0; font-size: 11.5px; color: var(--muted); font-style: normal; white-space: nowrap; }
 
 /* ---------------------------------------------------------------- map overlays */
 .main { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; }
@@ -228,6 +237,21 @@ tr.over .lim { color: var(--ink); }
 .playthrough h5 { font-size: var(--fs-section); font-weight: 600; margin: 8px 0 4px; }
 .playthrough .removed { font-weight: 600; }
 .playthrough .final { font-weight: 600; }
+
+/* ---------------------------------------------------------------- motion
+ * Only changes a user caused (or data they asked for) move, and only after their first click or key
+ * press (.motion-ready on <html>), so nothing animates on load. Transform and opacity only.
+ */
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(4px); } }
+.motion-ready .m-flip { animation: m-fade var(--dur-flip) var(--ease-out) both; }
+.motion-ready .m-panel { animation: m-rise var(--dur-panel) var(--ease-out) both; }
+.motion-ready .m-panel-fade { animation: m-fade var(--dur-panel) var(--ease-out) both; }
+.motion-ready .m-view { animation: m-rise var(--dur-view) var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-flip: 0ms; --dur-panel: 0ms; --dur-view: 0ms; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 
 /* ---------------------------------------------------------------- print: an A4 document */
 .print-only { display: none; }

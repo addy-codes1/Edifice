@@ -15,7 +15,7 @@ export function Banners() {
   return (
     <div className="banners" role="status">
       {items.map((b) => (
-        <div key={b.kind + b.text} className={`banner ${b.tone}`} data-testid={`banner-${b.kind}`}>
+        <div key={b.kind + b.text} className={`banner ${b.tone} m-panel`} data-testid={`banner-${b.kind}`}>
           <span><span className="label">{LABEL[b.tone]}</span> {b.text}</span>
           {b.kind === 'notice' && (
             <button type="button" className="x" onClick={() => appStore.getState().setNotice(undefined)}>Dismiss</button>

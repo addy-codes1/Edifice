@@ -25,6 +25,8 @@ export function cameraPreset(viewer: Cesium.Viewer, preset: CameraPreset, target
     preset === 'overhead' ? new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-89.9), plot ? r * 4.5 : r * 2.6)
       : preset === 'street' ? new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20), Cesium.Math.toRadians(-12), r * 4)
         : new Cesium.HeadingPitchRange(Cesium.Math.toRadians(30), Cesium.Math.toRadians(-42), plot ? r * 3.8 : r * 2.2);
-  viewer.camera.flyToBoundingSphere(s, { offset: hpr, duration });
+  // Cesium owns the camera; with reduced motion its flights become instant moves
+  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  viewer.camera.flyToBoundingSphere(s, { offset: hpr, duration: reduce ? 0 : duration });
   viewer.scene.requestRender();
 }

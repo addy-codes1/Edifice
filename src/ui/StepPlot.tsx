@@ -76,9 +76,9 @@ function PasteCoords() {
         </select>
       </label>
       <button type="button" onClick={() => setPreview(parseDeedCoords(text, datum))} data-testid="paste-preview">Preview</button>
-      {preview?.error && <p className="error">{preview.error}</p>}
+      {preview?.error && <p className="error m-flip">{preview.error}</p>}
       {preview && !preview.error && (
-        <div className="preview" data-testid="paste-result">
+        <div className="preview m-flip" data-testid="paste-result">
           <p>{preview.lonlat.length} corners, {m2(a)}{datum === 'indian1975' ? ' after converting from Indian 1975' : ''}. First corner: {preview.lonlat[0][1].toFixed(6)}°N {preview.lonlat[0][0].toFixed(6)}°E.</p>
           <button type="button" className="primary" onClick={() => { appStore.getState().set({ plot: { lonlat: preview.lonlat }, roads: {} }); setUi({ drawing: false }); }} data-testid="paste-use">Use these coordinates</button>
         </div>
@@ -109,7 +109,7 @@ export function StepPlot() {
   return (
     <div className="step-plot">
       {drawing ? (
-        <div className="drawing" data-testid="drawing">
+        <div className="drawing m-flip" data-testid="drawing">
           <p>{plot ? 'Drag a corner to move it; right-click a corner to delete it.' : 'Click to add corners. Double-click, or click the first corner, to finish.'}</p>
           <p className="big">{draft && draft.length >= 3 ? `${m2(live)} · ${rai(live)}` : `${draft?.length ?? 0} corners`}</p>
           <div className="row">
@@ -126,7 +126,7 @@ export function StepPlot() {
         <>
           {site && <p className="big" data-testid="plot-area">{m2(site.areaM2)} · {rai(site.areaM2)}</p>}
           {site?.issues.map((i) => (
-            <p key={i.code + i.message} className="error" data-testid={`issue-${i.code}`}>{i.message}</p>
+            <p key={i.code + i.message} className="error m-flip" data-testid={`issue-${i.code}`}>{i.message}</p>
           ))}
           <div className="row">
             <button type="button" onClick={startDraw}>Edit corners</button>

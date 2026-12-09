@@ -27,16 +27,18 @@ export function Playthrough() {
   }
   const s = steps[Math.min(step, steps.length - 1)];
   return (
-    <div className="playthrough" data-testid="playthrough">
+    <div className="playthrough m-panel" data-testid="playthrough">
       <div className="pt-head">
         <strong>How we got here</strong> <span>step {step + 1} of {steps.length + 1}</span>
         <button type="button" className="x" onClick={() => { setPlaying(false); setStep(undefined); }}>Close</button>
       </div>
-      <h5 data-testid="pt-title">{step + 1}. {s.title}</h5>
-      {s.quoteTh && <p lang="th" className="th">“{s.quoteTh}”</p>}
-      <p>{s.plainEn}</p>
-      <p className="removed" data-testid="pt-removed">Removes {m2(s.removedM2)}, summed over all floors</p>
-      {step === steps.length - 1 && e.headline && <p className="final">= allowed: {m2(e.headline.maxGrossM2)}</p>}
+      <div key={step} className="m-flip">
+        <h5 data-testid="pt-title">{step + 1}. {s.title}</h5>
+        {s.quoteTh && <p lang="th" className="th">“{s.quoteTh}”</p>}
+        <p>{s.plainEn}</p>
+        <p className="removed" data-testid="pt-removed">Removes {m2(s.removedM2)}, summed over all floors</p>
+        {step === steps.length - 1 && e.headline && <p className="final">= allowed: {m2(e.headline.maxGrossM2)}</p>}
+      </div>
       <div className="row">
         <button type="button" disabled={step === 0} onClick={() => setStep(step - 1)} data-testid="pt-back">Back</button>
         <button type="button" disabled={step >= steps.length - 1} onClick={() => setStep(step + 1)} data-testid="pt-next">Next</button>

@@ -29,6 +29,14 @@ let started = false;
 function start(): void {
   if (started) return;
   started = true;
+  // motion is earned: nothing animates until the user's first click or key press (no load-time motion)
+  const ready = (): void => {
+    document.documentElement.classList.add('motion-ready');
+    window.removeEventListener('pointerdown', ready, true);
+    window.removeEventListener('keydown', ready, true);
+  };
+  window.addEventListener('pointerdown', ready, true);
+  window.addEventListener('keydown', ready, true);
   const { state, notice } = decodeState(window.location.hash);
   appStore.getState().set(state);
   if (notice) appStore.getState().setNotice(notice);
