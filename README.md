@@ -1,4 +1,4 @@
-# Plot check · Thong Lo–Ekkamai (ย.10-8)
+# Edifice · plot check for Thong Lo–Ekkamai (ย.10-8)
 
 A browser tool for a Bangkok developer: draw any plot in zone **ย.10-8** (Thong Lo – Ekkamai) on a 3D city, confirm its roads, pick a building type, and see at once:
 
