@@ -12,6 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.1",
     "cesium": "^1.148.1",
     "clipper2-ts": "^3.0.0",
     "lz-string": "^1.5.0",

@@ -25,8 +25,8 @@ export function Drawer() {
         </div>
         {ready && <Playthrough />}
         <div className="drawer-tools">
-          <button type="button" onClick={() => setExpanded(!expanded)} data-testid="expand">{expanded ? 'Show less ▾' : 'Expand ▴'}</button>
-          <button type="button" onClick={() => setUi({ drawerOpen: !open })} aria-label={open ? 'Collapse results' : 'Open results'}>{open ? '–' : '+'}</button>
+          <button type="button" onClick={() => setExpanded(!expanded)} data-testid="expand">{expanded ? 'Show less' : 'Expand'}</button>
+          <button type="button" onClick={() => setUi({ drawerOpen: !open })} >{open ? 'Hide results' : 'Show results'}</button>
         </div>
       </div>
       {open && (

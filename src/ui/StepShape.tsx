@@ -49,12 +49,12 @@ export function StepShape() {
         <p className="hint">Nothing can be built for this design on this plot.</p>
       ) : (
         <>
-          <Slider label="Floors" k="floors" id={id} value={c.floors} min={1} max={legal + 5} step={1} legalMax={legal} fmtV={(v) => String(v)} testid="floors" />
+          <Slider label="Floors" k="floors" id={id} value={c.floors} min={1} max={legal + 5} step={1} legalMax={legal} fmtV={(v) => `${v} floor${v === 1 ? '' : 's'}`} testid="floors" />
           {d.strategy === 'tower-podium' && (
             <>
               <Slider label="Tower position (back ↔ front)" k="towerPos" id={id} value={c.towerPos} min={0} max={1} step={0.05} fmtV={(v) => (v === 0 ? 'back' : v === 1 ? 'front' : `${Math.round(v * 100)}%`)} testid="pos" />
               <Slider label="Tower depth" k="towerDepthM" id={id} value={c.towerDepthM} min={12} max={30} step={1} fmtV={(v) => `${v} m`} testid="depth" />
-              <Slider label="Podium floors" k="podiumFloors" id={id} value={c.podiumFloors} min={0} max={c.floors} step={1} fmtV={(v) => String(v)} testid="podium" />
+              <Slider label="Podium floors" k="podiumFloors" id={id} value={c.podiumFloors} min={0} max={c.floors} step={1} fmtV={(v) => `${v} floor${v === 1 ? '' : 's'}`} testid="podium" />
             </>
           )}
           {over.length > 0 && (

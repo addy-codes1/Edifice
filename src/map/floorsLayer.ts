@@ -12,8 +12,9 @@ import { hierarchies, xyToC3 } from './toCesium';
 import { setUi, uiStore, type UiState } from '../ui/uiStore';
 import { ruleText } from '../engine/rules/ruleText';
 
+/** Floor bands by use, in neutral greys: colour in the 3D layer is kept for over (red) and hover (yellow). */
 const USE_COLOUR: Record<StoreyUse, string> = {
-  residential: '#fff8ec', hotel: '#ffe9c7', office: '#e3f0ff', parking: '#8d939b', 'basement-parking': '#5f656c', lobby: '#f2c98a', shops: '#f0b27a',
+  residential: '#eef0f3', hotel: '#eef0f3', office: '#eef0f3', lobby: '#c9ced5', shops: '#c9ced5', parking: '#8a929e', 'basement-parking': '#5a6472',
 };
 const HOVER = Cesium.Color.fromCssColorString('#ffd60a');
 const OVER = Cesium.Color.fromCssColorString('#e5484d');
@@ -79,7 +80,7 @@ export class FloorsLayer {
     // glass: the allowed space for each storey of the active design
     for (const env of d.envelope) {
       for (const h of hierarchies(env.plate, base)) {
-        this.ds.entities.add({ polygon: { hierarchy: h, height: base + env.storey.bottomM, extrudedHeight: base + env.storey.topM, material: Cesium.Color.WHITE.withAlpha(0.13), outline: false } });
+        this.ds.entities.add({ polygon: { hierarchy: h, height: base + env.storey.bottomM, extrudedHeight: base + env.storey.topM, material: Cesium.Color.WHITE.withAlpha(0.15), outline: false } });
       }
     }
     for (const st of [...d.basement, ...d.storeys]) {
@@ -90,7 +91,7 @@ export class FloorsLayer {
           id: j === 0 ? `storey:${d.id}:${st.storey.index}` : undefined,
           polygon: {
             hierarchy: h, height: base + st.storey.bottomM, extrudedHeight: base + st.storey.topM - 0.15,
-            material: c, outline: true, outlineColor: Cesium.Color.fromCssColorString('#7a5a2a').withAlpha(0.7),
+            material: c, outline: true, outlineColor: Cesium.Color.fromCssColorString('#14181f').withAlpha(0.55),
           },
         });
         if (j === 0) this.storeyEntities.set(`storey:${d.id}:${st.storey.index}`, { entity, base: c });
@@ -107,7 +108,7 @@ export class FloorsLayer {
         position: xyToC3([cx, cy], base + top.storey.topM + 4),
         label: {
           text: `Floors ${over[0].storey.index}–${top.storey.index} over limit (${ruleText[rule]?.clause ?? rule})`,
-          font: '600 13px system-ui', fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: OVER,
+          font: '600 13px Inter, system-ui, sans-serif', fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: OVER,
           disableDepthTestDistance: Number.POSITIVE_INFINITY, verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
         },
       });
@@ -118,7 +119,7 @@ export class FloorsLayer {
           const r = poly[0];
           if (!r || r.length < 3) continue;
           for (const z of [st.storey.bottomM, st.storey.topM]) {
-            this.ds.entities.add({ polyline: { positions: [...r, r[0]].map((p) => xyToC3(p, base + z)), width: 1.5, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString('#1d1d1f').withAlpha(0.8), dashLength: 10 }) } });
+            this.ds.entities.add({ polyline: { positions: [...r, r[0]].map((p) => xyToC3(p, base + z)), width: 1.5, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString('#14181f').withAlpha(0.85), dashLength: 10 }) } });
           }
         }
       }

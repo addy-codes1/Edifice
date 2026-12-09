@@ -143,14 +143,16 @@ export class MapController {
     if (!s.data) return;
     this.zoneDS.entities.removeAll();
     const ring = s.data.zone[0];
-    const colour = Cesium.Color.fromCssColorString('#7a5cff');
+    // ink dashes with white gaps: readable on photoreal imagery and on the plain basemap alike
+    const ink = Cesium.Color.fromCssColorString('#14181f');
+    const gap = Cesium.Color.fromCssColorString('#ffffff');
     this.zoneDS.entities.add({
       id: 'zone-boundary',
       polyline: {
         positions: ringToC3([...ring, ring[0]], baseH + 1.5),
         width: 3,
-        material: new Cesium.PolylineDashMaterialProperty({ color: colour, dashLength: 18 }),
-        depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: colour.withAlpha(0.55), dashLength: 18 }),
+        material: new Cesium.PolylineDashMaterialProperty({ color: ink, gapColor: gap.withAlpha(0.85), dashLength: 16 }),
+        depthFailMaterial: new Cesium.PolylineDashMaterialProperty({ color: ink.withAlpha(0.55), gapColor: gap.withAlpha(0.4), dashLength: 16 }),
       },
     });
   }

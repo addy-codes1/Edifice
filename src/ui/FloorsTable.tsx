@@ -9,7 +9,7 @@ const USE_LABEL: Record<StoreyUse, string> = {
   lobby: 'Lobby', shops: 'Shops', parking: 'Parking', residential: 'Residential', hotel: 'Hotel rooms', office: 'Office', 'basement-parking': 'Basement parking',
 };
 export const useLabel = (u: StoreyUse): string => USE_LABEL[u];
-export const limitedText = (id: string): string => (ruleText[id] ? `${ruleText[id].plainEn} (${ruleText[id].clause})` : id === 'none' ? '—' : id);
+export const limitedText = (id: string): string => (ruleText[id] ? `${ruleText[id].plainEn} (${ruleText[id].clause})` : id === 'none' ? '–' : id);
 
 interface Group { from: DesignStorey; to: DesignStorey; rows: DesignStorey[] }
 
@@ -29,7 +29,7 @@ export function FloorsTable({ d, countLabel, compact = false }: { d: Design; cou
   const selected = useUi((s) => s.selected);
   // top floor first, basements last: reads like a building section
   const groups = groupStoreys([...d.basement].concat(d.storeys)).reverse();
-  const unit = countLabel === 'rooms' ? 'Rooms' : countLabel === 'net m²' ? '—' : 'Units';
+  const unit = countLabel === 'rooms' ? 'Rooms' : countLabel === 'net m²' ? 'Units' : 'Units';
   const t = d.totals;
   return (
     <table className="floors" data-testid={`floors-${d.id}`}>
@@ -52,12 +52,12 @@ export function FloorsTable({ d, countLabel, compact = false }: { d: Design; cou
                 data-testid={`row-${d.id}-${label}`}
               >
                 <td>{label}</td>
-                <td>{USE_LABEL[s.use]}{g.rows.length > 1 ? ' · each' : ''}</td>
+                <td>{USE_LABEL[s.use]}{g.rows.length > 1 ? ', each' : ''}</td>
                 <td className="n">{m2(s.grossM2)}</td>
-                <td className="n">{s.sellableM2 > 0 ? m2(s.sellableM2) : '—'}</td>
-                <td className="n">{countLabel !== 'net m²' && s.units > 0 ? fmt(s.units) : s.spaces > 0 ? `${s.spaces} cars` : '—'}</td>
+                <td className="n">{s.sellableM2 > 0 ? m2(s.sellableM2) : '–'}</td>
+                <td className="n">{countLabel !== 'net m²' && s.units > 0 ? `${fmt(s.units)} ${countLabel === 'rooms' ? 'rooms' : 'units'}` : s.spaces > 0 ? `${s.spaces} cars` : '–'}</td>
                 <td className="n">{fmt(s.storey.topM, 2)} m</td>
-                <td className="lim">{s.status === 'over' ? <strong>Over: {limitedText(s.overRule ?? '')}</strong> : compact ? (ruleText[s.limitedBy]?.plainEn ?? s.limitedBy) : limitedText(s.limitedBy)}</td>
+                <td className="lim">{s.status === 'over' ? <><span className="tag over">Over</span> {limitedText(s.overRule ?? '')}</> : limitedText(s.limitedBy)}</td>
               </tr>
             </Fragment>
           );
@@ -65,12 +65,12 @@ export function FloorsTable({ d, countLabel, compact = false }: { d: Design; cou
       </tbody>
       <tfoot>
         <tr data-testid={`totals-${d.id}`}>
-          <td colSpan={2}>Total · {d.storeys.length} floors{d.basement.length ? ` + ${d.basement.length} basement` : ''}</td>
+          <td colSpan={2}>Total, {d.storeys.length} floors{d.basement.length ? ` + ${d.basement.length} basement` : ''}</td>
           <td className="n" data-testid={`total-gross-${d.id}`}>{m2(t.grossM2)}</td>
           <td className="n">{m2(t.sellableM2)}</td>
-          <td className="n">{countLabel === 'net m²' ? '—' : fmt(t.units)}</td>
+          <td className="n">{countLabel === 'net m²' ? '–' : `${fmt(t.units)} ${countLabel === 'rooms' ? 'rooms' : 'units'}`}</td>
           <td className="n">{fmt(t.topM, 2)} m</td>
-          <td>Parking {t.parkingSpaces} of {t.parkingRequired} required</td>
+          <td>Parking: {t.parkingSpaces} spaces, {t.parkingRequired} required</td>
         </tr>
       </tfoot>
     </table>

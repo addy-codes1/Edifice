@@ -5,7 +5,11 @@ import { ruleText } from '../engine/rules/ruleText';
 import { setUi } from './uiStore';
 import { fmt } from './format';
 
-const ICON: Record<RuleResult['status'], string> = { PASS: '✓', FAIL: '✗', 'N/A': '–', NEEDS_INPUT: '?', FLAG: '⚠' };
+/** Status in words; weight and an outline carry emphasis, never colour. */
+const STATUS: Record<RuleResult['status'], { word: string; cls: string }> = {
+  PASS: { word: 'Pass', cls: 'pass' }, FAIL: { word: 'Fail', cls: 'fail' }, 'N/A': { word: 'N/A', cls: 'na' },
+  NEEDS_INPUT: { word: 'Input', cls: 'check' }, FLAG: { word: 'Check', cls: 'check' },
+};
 const GROUPS: [keyof CheckGroups, string][] = [['gates', 'Can you build here'], ['shape', 'Shape'], ['totals', 'Totals'], ['headsUp', 'Heads-up']];
 
 function valueText(r: RuleResult): string {
@@ -21,12 +25,11 @@ function Row({ r }: { r: RuleResult }) {
   const [open, setOpen] = useState(false);
   const t = ruleText[r.id];
   return (
-    <li className={`rule ${r.status.replace('/', '').toLowerCase()}`} onMouseEnter={() => setUi({ ruleHover: r.id })} onMouseLeave={() => setUi({ ruleHover: null })} data-testid={`rule-${r.id}`}>
+    <li className={`rule ${STATUS[r.status].cls}`} onMouseEnter={() => setUi({ ruleHover: r.id })} onMouseLeave={() => setUi({ ruleHover: null })} data-testid={`rule-${r.id}`}>
       <button type="button" className="rule-head" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="icon" aria-label={r.status}>{ICON[r.status]}</span>
-        <span className="plain">{t?.plainEn ?? r.title}</span>
+        <span className={`tag ${STATUS[r.status].cls}`}>{STATUS[r.status].word}</span>
+        <span className="plain">{t?.plainEn ?? r.title} <span className="clause">({t?.clause ?? r.source})</span></span>
         <span className="val" data-testid={`rule-value-${r.id}`}>{valueText(r)}</span>
-        <span className="clause">{t?.clause ?? r.source}</span>
       </button>
       {r.note && <div className="note">{r.note}</div>}
       {open && t && (

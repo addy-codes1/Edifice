@@ -4,7 +4,7 @@ import { open } from './helpers';
 test('app shell renders rail, map canvas and drawer', async ({ page }) => {
   await open(page);
   await expect(page.locator('canvas').first()).toBeVisible();
-  await expect(page.getByText('1 Plot')).toBeVisible();
+  await expect(page.getByTestId('step-1')).toContainText('Plot');
   await expect(page.getByTestId('tab-floors')).toBeVisible();
   await expect(page.getByTestId('headline')).toContainText('Draw a plot to start');
 });

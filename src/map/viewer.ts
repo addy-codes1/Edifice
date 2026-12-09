@@ -26,7 +26,7 @@ export function createViewer(el: HTMLElement): Cesium.Viewer {
     contextOptions: { webgl: { preserveDrawingBuffer: true } },
   });
   const scene = viewer.scene;
-  scene.globe.baseColor = Cesium.Color.fromCssColorString('#dfddd6');
+  scene.globe.baseColor = Cesium.Color.fromCssColorString('#e6e9ed');
   scene.globe.depthTestAgainstTerrain = false;
   scene.screenSpaceCameraController.enableCollisionDetection = false;
   if (scene.skyAtmosphere) scene.skyAtmosphere.show = true;

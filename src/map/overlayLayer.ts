@@ -13,7 +13,9 @@ import { activeDesigns } from './floorsLayer';
 import type { UiState } from '../ui/uiStore';
 import type { Design } from '../engine/designs/strategy';
 
-const RED = Cesium.Color.fromCssColorString('#e5484d').withAlpha(0.38);
+/** Rule geometry is drawn in translucent ink: red in the 3D layer is reserved for floors over a limit. */
+const INK = Cesium.Color.fromCssColorString('#14181f');
+const REMOVED = INK.withAlpha(0.38);
 
 export class OverlayLayer {
   private ds = new Cesium.CustomDataSource('overlay');
@@ -40,7 +42,7 @@ export class OverlayLayer {
     if (step !== undefined && e.playthrough[step]) {
       const st = e.playthrough[step];
       const heights = storeyHeights(solid);
-      for (const r of st.removed) this.volume(r.poly, heights.get(r.storeyIndex), base, RED);
+      for (const r of st.removed) this.volume(r.poly, heights.get(r.storeyIndex), base, REMOVED);
       if (st.cut === 'E-4') this.plane(e, solid, base);
       return;
     }
@@ -48,15 +50,15 @@ export class OverlayLayer {
     if (!id) return;
     if ((CUT_ORDER as string[]).includes(id)) {
       const heights = storeyHeights(solid);
-      for (const env of solid.envelope) this.volume(env.removed[id as Cut], heights.get(env.storey.index), base, RED);
+      for (const env of solid.envelope) this.volume(env.removed[id as Cut], heights.get(env.storey.index), base, REMOVED);
       if (id === 'E-4') this.plane(e, solid, base);
       return;
     }
     const fp = solid.storeys[0]?.plate ?? [];
     const plot: MultiPolygon = [e.site.plot];
-    if (id === 'E-5') this.flat(difference(intersection(offset(fp, HIGH_RISE_RING_M), plot), fp), base, Cesium.Color.fromCssColorString('#ff9f0a').withAlpha(0.7));
-    else if (id === 'G-3' || id === 'G-3-ROAD') this.flat(offset(plot, -6), base, Cesium.Color.fromCssColorString('#0a84ff').withAlpha(0.45));
-    else if (id.startsWith('A-3') || id.startsWith('A-4') || id.startsWith('A-5')) this.flat(difference(plot, fp), base, Cesium.Color.fromCssColorString('#30d158').withAlpha(0.55));
+    if (id === 'E-5') this.flat(difference(intersection(offset(fp, HIGH_RISE_RING_M), plot), fp), base, INK.withAlpha(0.55));
+    else if (id === 'G-3' || id === 'G-3-ROAD') this.flat(offset(plot, -6), base, INK.withAlpha(0.3));
+    else if (id.startsWith('A-3') || id.startsWith('A-4') || id.startsWith('A-5')) this.flat(difference(plot, fp), base, INK.withAlpha(0.22));
   }
 
   private volume(mp: MultiPolygon, h: [number, number] | undefined, base: number, colour: Cesium.Color): void {
@@ -99,7 +101,7 @@ export class OverlayLayer {
       xyToC3(P(sMin - 5, 0), base), xyToC3(P(sMax + 5, 0), base),
       xyToC3(P(sMax + 5, top), base + 2 * top), xyToC3(P(sMin - 5, top), base + 2 * top),
     ];
-    this.ds.entities.add({ polygon: { hierarchy: new Cesium.PolygonHierarchy(pts), perPositionHeight: true, material: Cesium.Color.fromCssColorString('#ff9f0a').withAlpha(0.28), outline: true, outlineColor: Cesium.Color.fromCssColorString('#ff9f0a') } });
+    this.ds.entities.add({ polygon: { hierarchy: new Cesium.PolygonHierarchy(pts), perPositionHeight: true, material: INK.withAlpha(0.2), outline: true, outlineColor: INK } });
   }
 }
 

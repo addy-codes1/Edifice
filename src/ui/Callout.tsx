@@ -30,7 +30,7 @@ export function Callout() {
   const s = d && [...d.basement, ...d.storeys].find((x) => x.storey.index === ref.index);
   if (!s || !d) return null;
   return (
-    <div className={`callout${s.status === 'over' ? ' over' : ''}`} style={{ left: pos.x, top: pos.y }} data-testid="callout">
+    <div className="callout" style={{ left: pos.x, top: pos.y }} data-testid="callout">
       <div className="co-title">Design {d.id} · floor {s.storey.index} · {useLabel(s.use)}</div>
       <div>Gross {m2(s.grossM2)}{s.sellableM2 > 0 ? ` · sellable ${m2(s.sellableM2)}` : ''}{s.units > 0 ? ` · ${fmt(s.units)} ${e.headline?.countLabel === 'rooms' ? 'rooms' : 'units'}` : ''}{s.spaces > 0 ? ` · ${s.spaces} parking` : ''}</div>
       <div>Top {m(s.storey.topM)} · limited by {limitedText(s.limitedBy)}</div>

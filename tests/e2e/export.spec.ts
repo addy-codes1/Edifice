@@ -6,7 +6,7 @@ test('copy link then open it in a new page restores identical headline and contr
   await sample(page, 'thonglor-corner');
   await page.getByTestId('step-4').click();
   await setRange(page, 'floors', 20);
-  await expect(page.getByTestId('floors-value')).toHaveText('20');
+  await expect(page.getByTestId('floors-value')).toHaveText('20 floors');
   await page.getByTestId('copy-link').click();
   const url = page.url();
   expect(url).toContain('#');
@@ -16,7 +16,7 @@ test('copy link then open it in a new page restores identical headline and contr
   await p2.route('**/tile.googleapis.com/**', (r) => r.fulfill({ status: 403, body: '' }));
   await p2.goto(url);
   await expect(p2.getByTestId('headline')).toHaveText(headline);
-  await expect(p2.getByTestId('floors-value')).toHaveText('20');
+  await expect(p2.getByTestId('floors-value')).toHaveText('20 floors');
 });
 
 test('CSV download has expected header and row count', async ({ page }) => {

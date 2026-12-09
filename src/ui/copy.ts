@@ -24,7 +24,7 @@ export function roadName(thai: string): string {
 export function roadChipText(rr: ResolvedRoad): string {
   const w = rr.width.rowForGates_m;
   const src = rr.answer.kind === 'survey' ? 'survey' : rr.answer.kind === 'public' ? 'your width' : rr.answer.kind === 'unsure' ? 'not sure' : rr.answer.kind === 'notPublic' ? 'not public' : 'BMA register';
-  const warn = rr.width.warnings.length > 0 || rr.answer.kind === 'unsure' ? ' ⚠' : '';
+  const warn = rr.width.warnings.length > 0 || rr.answer.kind === 'unsure' ? ' · check width' : '';
   const short = roadName(rr.road.name).replace(/\s*\(.*\)$/, '');
   return `${short} · ${w === null ? '? m' : m(w)} · ${src}${warn}`;
 }
@@ -64,4 +64,4 @@ export function plannedNote(rr: ResolvedRoad): string | null {
   return `The 2013 plan widens this road to ${m(rr.road.planAnnexRowM, 0)}. Setbacks and the height plane are measured from the planned edge, about ${m(rr.width.wideningShiftIntoPlot_m)} inside your boundary (dashed orange line).`;
 }
 
-export const pct = (a: number, b: number): string => (b > 0 ? `${a >= b ? '+' : ''}${fmt(((a - b) / b) * 100, 0)}%` : '—');
+export const pct = (a: number, b: number): string => (b > 0 ? `${a >= b ? '+' : ''}${fmt(((a - b) / b) * 100, 0)}%` : '–');

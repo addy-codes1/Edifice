@@ -29,7 +29,7 @@ test('Reset to best restores best controls and clears red', async ({ page }) => 
   await sample(page, 'narrow-soi');
   await page.getByTestId('step-4').click();
   const best = await page.getByTestId('floors-value').innerText();
-  await setRange(page, 'floors', Number(best) + 3);
+  await setRange(page, 'floors', parseInt(best, 10) + 3);
   await expect(page.locator('tr.over').first()).toBeVisible();
   await page.getByTestId('reset-best').click();
   await expect(page.getByTestId('floors-value')).toHaveText(best);

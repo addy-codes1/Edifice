@@ -5,7 +5,6 @@ import type { ResolvedRoad } from '../engine/site/site';
 import type { RoadAnswer } from '../engine/site/roads';
 import { edgeKey } from '../engine/site/roads';
 import { plannedNote, roadChipText, roadQuestion } from './copy';
-import { ROAD_COLOURS } from '../map/plotLayer';
 import { m } from './format';
 
 const answer = (id: string, a: RoadAnswer | null): void =>
@@ -15,15 +14,15 @@ const answer = (id: string, a: RoadAnswer | null): void =>
     return { roads };
   });
 
-function Question({ rr, colour }: { rr: ResolvedRoad; colour: string }) {
+function Question({ rr, no }: { rr: ResolvedRoad; no: number }) {
   const q = roadQuestion(rr);
   const [survey, setSurvey] = useState(rr.answer.kind === 'survey' ? String(rr.answer.rowM) : '');
   const w = rr.road.registerRowM;
   const note = plannedNote(rr);
   const done = (a: RoadAnswer): void => { answer(rr.road.id, a); setUi({ roadQuestion: null }); };
   return (
-    <div className="question" style={{ borderLeftColor: colour }} data-testid={`question-${rr.road.id}`}>
-      <p>{q.lead} <strong>{q.recorded}</strong></p>
+    <div className="question" data-testid={`question-${rr.road.id}`}>
+      <p><span className="road-no">{no}</span>{q.lead} <strong>{q.recorded}</strong></p>
       {q.why && <p className="why" data-testid="why">{q.why}</p>}
       {q.caution && <p className="hint">{q.caution}</p>}
       {note && <p className="hint" data-testid="planned-note">{note}</p>}
@@ -70,15 +69,14 @@ export function StepRoads() {
     <div className="step-roads">
       {register.length === 0 && <p>No road in the city's register touches this plot. If an edge faces a public road, mark it below.</p>}
       {register.map((rr) => {
-        const k = site.roads.indexOf(rr);
-        const colour = ROAD_COLOURS[k % ROAD_COLOURS.length];
+        const no = site.roads.indexOf(rr) + 1;
         const answered = rr.road.id in answers;
         return answered && open !== rr.road.id ? (
-          <button key={rr.road.id} type="button" className="chip" style={{ background: colour }} onClick={() => setUi({ roadQuestion: rr.road.id })} data-testid={`chip-${rr.road.id}`}>
-            {roadChipText(rr)} <span className="edit">change</span>
+          <button key={rr.road.id} type="button" className="chip" onClick={() => setUi({ roadQuestion: rr.road.id })} data-testid={`chip-${rr.road.id}`}>
+            <span className="road-no">{no}</span>{roadChipText(rr)} <span className="edit">Change</span>
           </button>
         ) : (
-          <Question key={rr.road.id} rr={rr} colour={colour} />
+          <Question key={rr.road.id} rr={rr} no={no} />
         );
       })}
       {site.unregisteredEdges.length > 0 && (

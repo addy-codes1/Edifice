@@ -20,7 +20,7 @@ export function StepRail() {
     1: st.plot && e ? (e.site.issues.length ? 'Plot needs fixing' : `${m2(e.site.areaM2)}${st.plot.deedAreaM2 ? ` · deed ${m2(st.plot.deedAreaM2)}` : ''}`) : 'Not drawn yet',
     2: valid ? (e.site.roads.length ? e.site.roads.map((r) => `${roadName(r.road.name).replace(/\s*\(.*\)$/, '')} ${r.width.rowForGates_m === null ? '?' : m(r.width.rowForGates_m)}`).join(' · ') : 'No register road') : '',
     3: valid ? TYPE_LABEL[st.type] : '',
-    4: valid ? e.designs.map((d) => `${d.id}: ${STRATEGY_LABEL[d.strategy]}, ${d.controls.floors} fl`).join(' · ') : '',
+    4: valid ? e.designs.map((d) => `${d.id}: ${STRATEGY_LABEL[d.strategy]}, ${d.controls.floors} floors`).join(' · ') : '',
   };
   const steps: [1 | 2 | 3 | 4, string, ReactNode][] = [
     [1, 'Plot', <StepPlot key="p" />],
@@ -34,10 +34,10 @@ export function StepRail() {
         const disabled = n > 1 && !valid;
         const done = n === 1 ? valid : valid && n < step;
         return (
-          <section key={n} className={`step${step === n ? ' open' : ''}${disabled ? ' disabled' : ''}`}>
+          <section key={n} className={`step${step === n ? ' open' : ''}${done ? ' done' : ''}${disabled ? ' disabled' : ''}`}>
             <button type="button" className="step-head" disabled={disabled} onClick={() => go(n)} aria-expanded={step === n} data-testid={`step-${n}`}>
-              <span className="step-num">{done && step !== n ? '✓' : n}</span>
-              <span className="step-title">{n} {title}</span>
+              <span className="step-num">{n}</span>
+              <span className="step-title">{title}</span>
               {step !== n && <span className="step-sum">{summaries[n]}</span>}
             </button>
             {step === n && !disabled && <div className="step-body">{body}</div>}

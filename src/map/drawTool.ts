@@ -141,16 +141,16 @@ export class DrawTool {
     const h = this.baseH + 0.5;
     const line = [...this.pts, ...(this.closed ? [this.pts[0]] : this.hoverPt ? [this.hoverPt] : [])];
     if (line.length >= 2) {
-      const yellow = Cesium.Color.fromCssColorString('#ffd60a');
-      this.ds.entities.add({ polyline: { positions: line.map((p) => llToC3(p, h)), width: 3, material: yellow, depthFailMaterial: yellow } });
+      const ink = Cesium.Color.fromCssColorString('#14181f');
+      this.ds.entities.add({ polyline: { positions: line.map((p) => llToC3(p, h)), width: 3, material: new Cesium.PolylineOutlineMaterialProperty({ color: ink, outlineColor: Cesium.Color.WHITE, outlineWidth: 1.5 }), depthFailMaterial: ink.withAlpha(0.6) } });
     }
     if (this.pts.length >= 3) {
-      this.ds.entities.add({ polygon: { hierarchy: new Cesium.PolygonHierarchy(this.pts.map((p) => llToC3(p, h))), height: h, material: Cesium.Color.fromCssColorString('#ffd60a').withAlpha(0.18) } });
+      this.ds.entities.add({ polygon: { hierarchy: new Cesium.PolygonHierarchy(this.pts.map((p) => llToC3(p, h))), height: h, material: Cesium.Color.fromCssColorString('#14181f').withAlpha(0.12) } });
     }
     this.pts.forEach((p, i) => {
       this.ds.entities.add({
         id: `vertex:${i}`, position: llToC3(p, h),
-        point: { pixelSize: i === 0 && !this.closed ? 13 : 10, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString('#1d1d1f'), outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        point: { pixelSize: i === 0 && !this.closed ? 13 : 10, color: Cesium.Color.WHITE, outlineColor: Cesium.Color.fromCssColorString('#14181f'), outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       });
     });
     this.viewer.scene.requestRender();

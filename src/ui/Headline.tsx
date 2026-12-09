@@ -48,7 +48,7 @@ export function Headline() {
       {h && <div className="hl-sub">Design {h.designId} · stopped by: {h.bindingText}</div>}
       {over.map(({ d, n }) => (
         <div key={d.id} className="hl-over" data-testid={`over-${d.id}`}>
-          Design {d.id} is over the limit by {n} floor{n > 1 ? 's' : ''} ({d.storeys.find((s) => s.status === 'over')?.overRule}). The legal best stays in the scorecard.
+          <span className="tag over">Over</span> Design {d.id} is over the limit by {n} floor{n > 1 ? 's' : ''} ({d.storeys.find((s) => s.status === 'over')?.overRule}). The legal best stays in the scorecard.
         </div>
       ))}
     </div>

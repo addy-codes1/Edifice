@@ -10,7 +10,10 @@ import { llToC3, xyToC3 } from './toCesium';
 import { setUi } from '../ui/uiStore';
 import { roadChipText } from '../ui/copy';
 
-export const ROAD_COLOURS = ['#0a84ff', '#ff9f0a', '#30d158', '#bf5af2', '#ff375f', '#64d2ff'];
+/** Map ink: roads are told apart by number, not colour (colour in the 3D layer means over, hover or glass). */
+const INK = Cesium.Color.fromCssColorString('#14181f');
+const PAPER = Cesium.Color.fromCssColorString('#ffffff');
+const LABEL_FONT = '500 12px Inter, system-ui, sans-serif';
 
 export class PlotLayer {
   private ds = new Cesium.CustomDataSource('plot');
@@ -57,12 +60,12 @@ export class PlotLayer {
       polygon: {
         hierarchy: new Cesium.PolygonHierarchy(lonlat.map((p) => llToC3(p, baseH))),
         height: baseH,
-        material: Cesium.Color.fromCssColorString(this.tileset ? '#cfcac0' : '#ffffff').withAlpha(this.tileset ? 1 : 0.55),
+        material: this.tileset ? Cesium.Color.fromCssColorString('#c9ced5') : INK.withAlpha(0.1),
       },
     });
     this.ds.entities.add({
       id: 'plot-outline',
-      polyline: { positions: ring.map((p) => llToC3(p, baseH + 0.4)), width: 3, material: Cesium.Color.WHITE, depthFailMaterial: Cesium.Color.WHITE.withAlpha(0.6) },
+      polyline: { positions: ring.map((p) => llToC3(p, baseH + 0.4)), width: 3, material: new Cesium.PolylineOutlineMaterialProperty({ color: PAPER, outlineColor: INK, outlineWidth: 1 }), depthFailMaterial: PAPER.withAlpha(0.6) },
     });
     if (!e) return;
     const site = e.site;
@@ -72,18 +75,18 @@ export class PlotLayer {
       this.ds.entities.add({
         id: `issue:${i}`,
         position: xyToC3(iss.at, baseH + 2),
-        point: { pixelSize: 14, color: Cesium.Color.fromCssColorString('#e5484d'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-        label: { text: iss.name ?? iss.code, font: '600 13px system-ui', fillColor: Cesium.Color.WHITE, showBackground: true, backgroundColor: Cesium.Color.fromCssColorString('#e5484d'), pixelOffset: new Cesium.Cartesian2(0, -22), disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        point: { pixelSize: 12, color: INK, outlineColor: PAPER, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        label: { text: iss.name ?? iss.code, font: LABEL_FONT, fillColor: PAPER, showBackground: true, backgroundColor: INK.withAlpha(0.9), pixelOffset: new Cesium.Cartesian2(0, -20), disableDepthTestDistance: Number.POSITIVE_INFINITY },
       });
     }
     if (site.issues.length) return;
     const pr = site.plot[0];
     const n = pr.length;
     site.roads.forEach((rr, k) => {
-      const colour = Cesium.Color.fromCssColorString(ROAD_COLOURS[k % ROAD_COLOURS.length]);
+      const edge = rr.isPublic ? INK : INK.withAlpha(0.35);
       for (const run of rr.allRuns) {
         const pts: XY[] = [pr[run.edgeIdx[0]], ...run.edgeIdx.map((i) => pr[(i + 1) % n])];
-        this.ds.entities.add({ polyline: { positions: pts.map((p) => xyToC3(p, baseH + 0.6)), width: 7, material: rr.isPublic ? colour : colour.withAlpha(0.35), depthFailMaterial: colour.withAlpha(0.5) } });
+        this.ds.entities.add({ polyline: { positions: pts.map((p) => xyToC3(p, baseH + 0.6)), width: 6, material: new Cesium.PolylineOutlineMaterialProperty({ color: edge, outlineColor: PAPER, outlineWidth: 1.5 }), depthFailMaterial: INK.withAlpha(0.5) } });
       }
       const e0 = rr.run.edgeIdx[Math.floor(rr.run.edgeIdx.length / 2)];
       const mid: XY = [(pr[e0][0] + pr[(e0 + 1) % n][0]) / 2, (pr[e0][1] + pr[(e0 + 1) % n][1]) / 2];
@@ -91,8 +94,8 @@ export class PlotLayer {
         id: `chip:${rr.road.id}`,
         position: xyToC3(mid, baseH + 3),
         label: {
-          text: roadChipText(rr), font: '600 12px system-ui', fillColor: Cesium.Color.WHITE, showBackground: true,
-          backgroundColor: colour.withAlpha(0.92), backgroundPadding: new Cesium.Cartesian2(8, 5),
+          text: `${k + 1}  ${roadChipText(rr)}`, font: LABEL_FONT, fillColor: PAPER, showBackground: true,
+          backgroundColor: INK.withAlpha(0.9), backgroundPadding: new Cesium.Cartesian2(8, 5),
           disableDepthTestDistance: Number.POSITIVE_INFINITY, verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
         },
       });
@@ -105,7 +108,7 @@ export class PlotLayer {
         const line: XY[] = [[a[0] + inward[0], a[1] + inward[1]], [b[0] + inward[0], b[1] + inward[1]]];
         this.ds.entities.add({
           id: `planned:${rr.road.id}`,
-          polyline: { positions: line.map((p) => xyToC3(p, baseH + 0.7)), width: 3, material: new Cesium.PolylineDashMaterialProperty({ color: Cesium.Color.fromCssColorString('#ff9f0a'), dashLength: 12 }) },
+          polyline: { positions: line.map((p) => xyToC3(p, baseH + 0.7)), width: 3, material: new Cesium.PolylineDashMaterialProperty({ color: INK, gapColor: PAPER.withAlpha(0.9), dashLength: 8 }) },
         });
       }
     });

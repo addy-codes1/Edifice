@@ -35,7 +35,7 @@ function checksLine(e: Evaluation, i: number): string {
   const pass = all.filter((r) => r.status === 'PASS').length;
   const fail = all.filter((r) => r.status === 'FAIL').length;
   const warn = c.headsUp.filter((r) => r.status === 'FLAG' || r.status === 'NEEDS_INPUT').length + all.filter((r) => r.status === 'NEEDS_INPUT').length;
-  return `✓ ${pass} · ✗ ${fail} · ⚠ ${warn}`;
+  return `${pass} pass · ${fail} fail · ${warn} to check`;
 }
 
 export function Compare({ e }: { e: Evaluation }) {
@@ -44,7 +44,7 @@ export function Compare({ e }: { e: Evaluation }) {
   const rows: [string, (d: Design, i: number) => string][] = [
     ['Gross floor area · FAR', (d) => `${m2(d.totals.grossM2)} · FAR ${fmt(d.totals.grossM2 / e.site.areaForFarM2, 2)}`],
     [e.headline?.countLabel === 'net m²' ? 'Net office area' : `Sellable · ${e.headline?.countLabel ?? 'units'}`, (d) => (e.headline?.countLabel === 'net m²' ? m2(d.totals.sellableM2) : `${m2(d.totals.sellableM2)} · ${fmt(d.totals.units)}`)],
-    ['Floors · height', (d) => `${d.storeys.length} · ${m(d.totals.topM)}`],
+    ['Floors · height', (d) => `${d.storeys.length} floors · ${m(d.totals.topM)}`],
     ['Parking', (d) => `${d.totals.parkingSpaces} spaces · ${parkingWhere(d)}`],
     ['What stopped it', (d) => limitedText(bindingRule(d, e.site))],
     ['Checks', (_d, i) => checksLine(e, i)],
@@ -61,7 +61,7 @@ export function Compare({ e }: { e: Evaluation }) {
         </tbody>
       </table>
       <button type="button" onClick={() => setUi({ compareSwap: !swap })} data-testid="swap">
-        3D: {swap ? 'B solid, A outline' : 'A solid, B outline'} · swap
+        3D: {swap ? 'B solid, A outline' : 'A solid, B outline'}. Swap
       </button>
     </div>
   );

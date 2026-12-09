@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { appStore } from '../state/store';
 import { encodeState } from '../state/url';
 import { toCSV } from '../state/csv';
-import { mapRef } from './MapView';
-import { setPrintSnapshot } from './PrintSummary';
 
 export function shareUrl(): string {
   const { origin, pathname } = window.location;
@@ -30,16 +28,14 @@ export function Exports({ disabled }: { disabled: boolean }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   const print = (): void => {
-    const v = mapRef.current?.viewer;
-    if (v) { v.scene.render(); setPrintSnapshot(v.canvas.toDataURL('image/png')); }
     window.dispatchEvent(new Event('beforeprint'));
     setTimeout(() => window.print(), 120);
   };
   return (
     <div className="exports">
-      <button type="button" disabled={disabled} onClick={print} title="Print a one-page summary" data-testid="print">⤓ Print</button>
-      <button type="button" disabled={disabled} onClick={csv} title="Download the floor table as CSV" data-testid="csv">⤓ CSV</button>
-      <button type="button" onClick={() => void copy()} title="Copy a link to exactly this state" data-testid="copy-link">{copied ? 'Link copied' : '⧉ Copy link'}</button>
+      <button type="button" disabled={disabled} onClick={print} title="Print a one-page summary" data-testid="print">Print</button>
+      <button type="button" disabled={disabled} onClick={csv} title="Download the floor table as CSV" data-testid="csv">CSV</button>
+      <button type="button" onClick={() => void copy()} title="Copy a link to exactly this state" data-testid="copy-link">{copied ? 'Link copied' : 'Copy link'}</button>
     </div>
   );
 }

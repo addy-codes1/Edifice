@@ -20,7 +20,7 @@ test('Advanced: supermarket > 0 on a non-Sukhumvit plot shows G-4 fail with reas
   await page.getByTestId('supermarket').fill('500');
   await expect(page.getByTestId('g4-fail')).toContainText('30 m');
   await page.getByTestId('tab-rules').click();
-  await expect(page.getByTestId('rule-G-4')).toContainText('✗');
+  await expect(page.getByTestId('rule-G-4')).toContainText('Fail');
 });
 
 test('bonus inputs collapsed by default; rainwater 48 m³ on 1 rai raises FAR limit by 7.5%', async ({ page }) => {
