@@ -73,3 +73,4 @@ Decisions taken during implementation where the plan or spec was silent, wrong o
 - ring-limited tower storeys read "limited by E-2" (spec 7.5 literal), which is less informative than E-4.
 - fallback 3D framing can be crowded by tall neighbours; Google mode not exercised by e2e (needs a real key).
 - Cesium chunk is 3.1 MB (845 kB gzip), lazy-loaded after the shell.
+- Google mode, found when checking with the real key: ground height was sampled at the plot centre, hitting existing roofs (65 m vs -28 m street level on the Thong Lo corner); now sampled on a ring 4 m outside the plot, second-lowest value — verified -28.4 m and the tower at street level.
