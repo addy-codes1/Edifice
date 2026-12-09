@@ -164,6 +164,7 @@ details > summary { cursor: pointer; font-weight: 500; margin: 8px 0; }
 
 /* ---------------------------------------------------------------- map overlays */
 .main { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; }
+.main:focus { outline: none; }
 .map-wrap { position: relative; min-height: 0; overflow: hidden; }
 .map { position: absolute; inset: 0; }
 .bma-credit { position: absolute; right: 8px; bottom: 30px; font-size: 11px; color: var(--muted); background: var(--paper); border: 1px solid var(--hairline); border-radius: 4px; padding: 1px 6px; pointer-events: none; z-index: 2; }
@@ -248,7 +249,26 @@ tr.over .lim { color: var(--ink); }
 .motion-ready .m-panel { animation: m-rise var(--dur-panel) var(--ease-out) both; }
 .motion-ready .m-panel-fade { animation: m-fade var(--dur-panel) var(--ease-out) both; }
 .motion-ready .m-view { animation: m-rise var(--dur-view) var(--ease-out) both; }
+/*
+ * Banner open / close: transitions.dev "Toast open/close" (free tier, https://transitions.dev).
+ * Adapted to this app: durations from the motion tokens (open = panel, close = state flip, keeping the
+ * library's open/close asymmetry), travel 4 px, blur removed (transform and opacity only). The library's
+ * curve already equals --ease-out. Runs only under .motion-ready; see docs/motion.md.
+ */
+:root {
+  --toast-open: var(--dur-panel);
+  --toast-close: var(--dur-flip);
+  --toast-distance: 4px;
+  --toast-scale: 0.97;
+  --toast-ease: var(--ease-out);
+}
+.t-toast { opacity: 0; transform: translateY(var(--toast-distance)) scale(var(--toast-scale)); }
+.t-toast.is-open { opacity: 1; transform: none; }
+.motion-ready .t-toast { transition: opacity var(--toast-close) var(--toast-ease), transform var(--toast-close) var(--toast-ease); }
+.motion-ready .t-toast.is-open { transition: opacity var(--toast-open) var(--toast-ease), transform var(--toast-open) var(--toast-ease); }
+
 @media (prefers-reduced-motion: reduce) {
+  .t-toast { transition: none !important; }
   :root { --dur-flip: 0ms; --dur-panel: 0ms; --dur-view: 0ms; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

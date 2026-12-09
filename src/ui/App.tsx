@@ -66,7 +66,7 @@ export function App() {
       )}
       <div className="body">
         {!phone && <StepRail />}
-        <main className="main">
+        <main className="main" tabIndex={-1}>
           <div className="map-wrap">
             <MapView />
             <Banners />
