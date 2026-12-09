@@ -7,3 +7,4 @@ test-results/
 playwright-report/
 .claude/settings.local.json
 transitions/
+docs/submission-facts.md
